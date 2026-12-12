@@ -1,0 +1,120 @@
+# gjs-frame-gc
+
+Measuring, and shortening, the time GJS garbage collection holds GNOME Shell's
+main loop.
+
+In GNOME Shell the JavaScript engine runs on the compositor's main loop. GJS
+forces a full, non-incremental collection there every 10 seconds while
+GObjects are being released (the "Big Hammer", [gjs#217]). The whole
+collection is one pause, and its length follows the size of the live
+JavaScript heap. This repository holds:
+
+- a **bench** that runs a real, headless GNOME Shell with a chosen `libgjs` and
+  records every collection step, main-loop stall and memory sample;
+- **measurements** of GJS `master`, of the branch that removes the Big Hammer
+  ([gjs!1137]), and of both with the patch below;
+- a **patch** (103 lines, opt-in) that does the same forced collections in
+  slices during the main loop's idle time.
+
+![Before and after](results/cross.png)
+
+## Results
+
+GNOME Shell 51.0, mozjs 140, Intel i7-8565U. Workload: 400 `St.Label` created
+and destroyed per second, 53 MB of live JS heap, 120 s per run, two runs each.
+A "pause" is one major GC slice as logged by the engine (`JS_GC_PROFILE`).
+
+| libgjs | longest pause | pauses over one frame (16.7 ms) | full collections | resident memory at the end |
+|---|---|---|---|---|
+| `master` (149411d4) | 131, 148 ms | 10, 12 | 10, 12 | 289, 290 MB |
+| `master` + slices | 5, 4 ms | 0, 0 | 12, 11 | 293, 299 MB |
+| !1137 (b106f61a) | 434, 399 ms | 1, 1 | 1, 1 | 353, 360 MB |
+| !1137 + slices | 6, 5 ms | 0, 0 | 1, 1 | 359, 361 MB |
+
+What this shows:
+
+- On `master`, slicing removes the pauses and keeps memory within 3% of the
+  Big Hammer, with as many full collections.
+- !1137 makes forced collections rare, but the one that comes is two to three
+  times longer than a Big Hammer pause, and the shell holds about 23% more
+  memory at the end of the run. Slicing shortens that pause; it does not change
+  the memory.
+- Lowering the resident-set growth threshold on !1137 from 25% to 5% and 2%
+  (experiment, not in the patch) brings the extra memory down to 11% and 7%.
+
+The pause grows with the live heap on GJS 1.90.0 and stays flat with slices:
+
+![Pause against live heap](results/scaling.png)
+
+Other scenarios, all in `results/tables.md`: 300 s runs; a main loop held
+14 ms out of every 16; a 123 MB heap with 1 ms slices and a main loop held
+15 ms out of 16; a main loop that is never idle.
+
+## The patch
+
+`patches/0001-master-sliced-full-gc.patch` applies to GJS `master`;
+`patches/0002-mr1137-sliced-full-gc.patch` is the same change for the branch
+of !1137. Nothing changes unless `GJS_GC_SLICE_MS=<n>` is set. With it:
+
+- the Big Hammer and the RSS-triggered collection start an incremental full
+  collection with a slice of n ms, then run one slice each time the main loop
+  has nothing of higher priority to dispatch (`G_PRIORITY_LOW` idle source);
+- a collection still running when the next one is due is finished in one go,
+  so memory is reclaimed as often as before;
+- the sliced collection does not compact, because compacting cannot be
+  interrupted (it was the one 40–50 ms pause left).
+
+### Cost model
+
+L is the live heap, G the garbage, R the roots and traced GObject wrappers,
+b the slice budget.
+
+| | Big Hammer | sliced | !1137 alone |
+|---|---|---|---|
+| longest pause | Θ(L + G) | O(b + R) | Θ(L + G), with a much larger G |
+| work per collection | Θ(L + G) | Θ(L + G) plus slice overhead and re-marking of objects written during the cycle | Θ(L + G) |
+| collections | one per 10 s while toggle refs drop | same | follows memory growth |
+
+Slicing spreads the work; it does not reduce it. Only removing the Big Hammer
+does that.
+
+### Known limits
+
+- The O(b) bound is not exact: root marking and parts of sweeping are not
+  interruptible. Slices of up to 13 ms were seen for a 3 ms budget.
+- The idle source runs when the loop is idle, not when a frame deadline is
+  known. A slice can start just before a frame is due.
+- A main loop that is never idle starves the slices. It also starves the Big
+  Hammer itself, whose timer has the same priority: stock GJS did no forced
+  collection at all in those runs, and the patched one did one at most.
+- The "finish in one go" path was never reached in any run, so it is not
+  exercised by the bench.
+- Every figure comes from one laptop and one synthetic workload, with two runs
+  per configuration. No run was done on a real session with extensions.
+
+## Reproducing
+
+No root needed. Build dependencies are fetched with `apt-get download` and
+unpacked into `sysroot/`; meson and ninja go into a venv. The shell under test
+has its own `HOME`, XDG directories and D-Bus session.
+
+```
+bench/run.sh NAME 120                      # system libgjs
+GJS_LIB=$PWD/build-x bench/run.sh NAME 120 # a libgjs built from a GJS tree
+tools/report.py out/NAME ...               # pauses and memory
+tools/attribute.py out/NAME                # which stalls are GC
+tools/plot.py cross out.png label=out/NAME ...
+gjs -m tests/sliced-hammer.js              # forced collection still collects
+```
+
+`tools/stall-probe.py` alone measures main-loop stalls of the running session,
+read-only.
+
+## Disclosure
+
+The bench, the patch and this text were written with an LLM (Claude), which
+also ran the measurements. The numbers are the tools' output, unedited; the raw
+logs are in `results/raw.tar.zst`.
+
+[gjs#217]: https://gitlab.gnome.org/GNOME/gjs/-/issues/217
+[gjs!1137]: https://gitlab.gnome.org/GNOME/gjs/-/merge_requests/1137

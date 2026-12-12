@@ -1,0 +1,58 @@
+// Bench workload, never shipped. Two knobs from the environment:
+//   CHURN_BALLAST_MB  approximate size of live JS data kept reachable
+//   CHURN_RATE        St widgets created and destroyed per second
+//   CHURN_STARVE      1 keeps the main loop from ever being idle
+//   CHURN_BUSY_MS     main loop held this many ms out of every 16
+// Destroying a widget drops a toggle ref, which is what schedules the
+// "Big Hammer" in GJS; the ballast sets how much a full mark has to walk.
+import GLib from 'gi://GLib';
+import St from 'gi://St';
+import * as Main from 'resource:///org/gnome/shell/ui/main.js';
+import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
+
+export default class Churn extends Extension {
+    enable() {
+        const mb = parseInt(GLib.getenv('CHURN_BALLAST_MB') ?? '0');
+        const rate = parseInt(GLib.getenv('CHURN_RATE') ?? '50');
+        // ~64 bytes per small object with two slots + array entry: 12k objects per MB is a fair estimate
+        this._ballast = [];
+        for (let i = 0; i < mb * 12000; i++)
+            this._ballast.push({i, next: this._ballast[i >> 1] ?? null});
+        this._box = new St.BoxLayout({visible: false});
+        Main.uiGroup.add_child(this._box);
+        const perTick = Math.max(1, Math.round(rate / 20));
+        this._id = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 50, () => {
+            for (let i = 0; i < perTick; i++) {
+                const l = new St.Label({text: `x${i}`});
+                this._box.add_child(l);
+                l.destroy();
+            }
+            return GLib.SOURCE_CONTINUE;
+        });
+        // CHURN_STARVE=1: an always-ready source above G_PRIORITY_LOW, so that
+        // idle-priority work (the GC slices) never gets to run.
+        if (GLib.getenv('CHURN_STARVE') === '1')
+            this._starve = GLib.idle_add(GLib.PRIORITY_DEFAULT_IDLE, () => GLib.SOURCE_CONTINUE);
+        // CHURN_BUSY_MS=n: hold the main loop n ms out of every 16, like a
+        // compositor whose frames leave little idle time.
+        const busy = parseInt(GLib.getenv('CHURN_BUSY_MS') ?? '0');
+        if (busy > 0) {
+            this._busy = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 16, () => {
+                const end = GLib.get_monotonic_time() + busy * 1000;
+                while (GLib.get_monotonic_time() < end)
+                    ;
+                return GLib.SOURCE_CONTINUE;
+            });
+        }
+        console.log(`[churn] ballast ${mb} MB, ${rate} widgets/s`);
+    }
+    disable() {
+        GLib.source_remove(this._id);
+        if (this._busy)
+            GLib.source_remove(this._busy);
+        if (this._starve)
+            GLib.source_remove(this._starve);
+        this._box.destroy();
+        this._ballast = null;
+    }
+}

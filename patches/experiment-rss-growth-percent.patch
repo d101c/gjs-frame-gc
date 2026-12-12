@@ -1,0 +1,33 @@
+From 56490ec9d0db2dd96a24df151ae4bdf6f7825262 Mon Sep 17 00:00:00 2001
+From: d101c <julien.griffi@gmail.com>
+Date: Sat, 12 Dec 2026 12:45:48 +0100
+Subject: [PATCH] EXPERIMENT: GJS_GC_RSS_GROWTH_PERCENT
+
+---
+ gjs/jsapi-util.cpp | 10 +++++++++-
+ 1 file changed, 9 insertions(+), 1 deletion(-)
+
+diff --git a/gjs/jsapi-util.cpp b/gjs/jsapi-util.cpp
+index 02245716..8137bd67 100644
+--- a/gjs/jsapi-util.cpp
++++ b/gjs/jsapi-util.cpp
+@@ -641,7 +641,15 @@ void gjs_gc_if_needed(JSContext* cx) {
+     // swapped out, since we may be overzealous in GC, but on the other hand, if
+     // swapping is going on, better to GC.
+     if (rss > linux_rss_trigger) {
+-        linux_rss_trigger = std::min(UINT64_C(0xffff'ffff), rss + (rss / 4));
++        // EXPERIMENT, not for merging: GJS_GC_RSS_GROWTH_PERCENT sets how much
++        // the resident set may grow before a full collection (default 25).
++        static int growth = 0;
++        if (!growth) {
++            const char* env = g_getenv("GJS_GC_RSS_GROWTH_PERCENT");
++            growth = env ? std::max<int>(1, g_ascii_strtoll(env, nullptr, 10)) : 25;
++        }
++        linux_rss_trigger =
++            std::min(UINT64_C(0xffff'ffff), rss + (rss * growth / 100));
+         if (!GjsContextPrivate::from_cx(cx)->start_sliced_gc(
+                 JS::GCOptions::Shrink, Gjs::GCReason::LINUX_RSS_TRIGGER))
+             JS::NonIncrementalGC(cx, JS::GCOptions::Shrink,
+-- 
+2.55.0
+

@@ -1,0 +1,1 @@
+{"uuid": "churn@test", "name": "GC churn workload", "description": "Bench only: live ballast + widget churn", "shell-version": ["50", "51"]}

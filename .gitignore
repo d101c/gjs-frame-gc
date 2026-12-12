@@ -1,0 +1,9 @@
+/gjs/
+/src-*/
+/build-*/
+/prefix-*/
+/sysroot/
+/debs/
+/venv/
+/out/
+__pycache__/
