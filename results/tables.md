@@ -91,3 +91,11 @@ run                 longest >frame full GCs  gc ms/s  rss end  rss max  growth
 vm-heavy-orig        121 ms     36       36      3.8      581      583     +29
 vm-heavy-slice3        8 ms      0       36      3.2      565      580     +13
 ```
+
+Real session (duchesse, 24 extensions, 10 min of ordinary use, patched GJS 1.90.0 with 3 ms slices):
+
+```
+run                 longest >frame full GCs  gc ms/s  rss end  rss max  growth
+real-slice3           41 ms     12       49      2.3      329      332      -2
+real-slice3    p99  2.27 ms | GC stalls  0 (worst   0.0 ms) | other stalls 36 (worst  79.1 ms)
+```
