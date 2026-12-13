@@ -83,3 +83,11 @@ w-texp-slice-120000    30 ms      1        1      1.8      851      859     +47
 vm-orig               48 ms     34       34      3.7      444      454     +27
 vm-slice3             25 ms      2       33      3.7      444      454     +23
 ```
+
+Heavier VM desktop (12 terminal and 6 Files windows kept open):
+
+```
+run                 longest >frame full GCs  gc ms/s  rss end  rss max  growth
+vm-heavy-orig        121 ms     36       36      3.8      581      583     +29
+vm-heavy-slice3        8 ms      0       36      3.2      565      580     +13
+```

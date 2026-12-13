@@ -21,6 +21,8 @@ $V "mkdir -p ~/.config/systemd/user/$UNIT.d && printf '[Service]\nEnvironment=LD
 sleep 25
 for _ in $(seq 30); do $V 'pgrep -u $USER -x gnome-shell >/dev/null' 2>/dev/null && break; sleep 3; done
 sleep 20      # let the session settle
+# VM_PRE: a command run in the session before measuring, e.g. to open windows.
+[ -n "${VM_PRE:-}" ] && { timeout 90 $V "export WAYLAND_DISPLAY=wayland-0; $VM_PRE" < /dev/null > /dev/null 2>&1; sleep 15; }
 $V 'P=$(pgrep -u $USER -x gnome-shell | head -1); date -d "$(ps -o lstart= -p $P)" +%s > ~/gfg/shell-start; grep -m1 libgjs /proc/$P/maps | awk "{print \$6}"; tr "\0" "\n" < /proc/$P/environ | grep GJS_GC'
 $V "P=\$(pgrep -u \$USER -x gnome-shell | head -1); ( for i in \$(seq $SECS); do echo \"\$(date +%s.%N) \$(awk '{print \$2*4}' /proc/\$P/statm)\"; sleep 1; done > ~/gfg/rss.log ) & python3 ~/gfg/tools/stall-probe.py $SECS --json ~/gfg/probe.json > ~/gfg/probe.txt 2>&1" &
 python3 "$R/vm/activity.py" "$SECS" > "$OUT/activity.txt" 2>&1
