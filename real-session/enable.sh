@@ -23,7 +23,11 @@ mkdir -p "$LIB" "$D"
 # this library, this mode and these extensions.
 ln -sf libgjs.so.0.0.0 "$R/build-real/libgjs.so.0"
 "$R/real-session/rehearse.sh" "$R/build-real" "$MS" 45 || { echo "Rehearsal failed: nothing was changed."; exit 1; }
-cp "$R/build-real/libgjs.so.0.0.0" "$LIB/"
+# Never write over the installed library: a running shell may have it mapped,
+# and truncating a mapped library crashes that shell. Copy beside it, then
+# rename, which leaves the old file to whoever still has it open.
+cp "$R/build-real/libgjs.so.0.0.0" "$LIB/.libgjs.so.0.0.0.new"
+mv -f "$LIB/.libgjs.so.0.0.0.new" "$LIB/libgjs.so.0.0.0"
 ln -sf libgjs.so.0.0.0 "$LIB/libgjs.so.0"
 cat > "$D/50-gjs-frame-gc.conf" <<CONF
 [Service]
