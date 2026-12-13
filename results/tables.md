@@ -57,3 +57,29 @@ slice3-100-r2        7           4 ms          3 ms         67 ms          388 0
 slice3-250-r1        7           7 ms          3 ms        177 ms          787 7 (worst 212.8 ms)      123
 slice3-250-r2        7           3 ms          3 ms        109 ms          856 0 (worst   0.0 ms)      123
 ```
+
+## 13 Dec: live GObject wrappers, and a real desktop in a VM
+
+`w-*`: CHURN_GOBJECTS actors kept alive (number in the name), 100 widgets/s, 20 MB heap. `base`/`slice`: GJS 1.90.0; `master`/`mslice`: master; `texp-*`: !1137 with a 1% RSS threshold, in one go (`full`) or sliced. `vm-*`: GNOME Shell 51 desktop session in a VM, 17 extensions, scripted user activity, 300 s.
+
+```
+run                 longest >frame full GCs  gc ms/s  rss end  rss max  growth
+w-base-0              29 ms      3        6      1.6      242      246      -1
+w-slice-0              3 ms      0        7      1.5      246      250      -2
+w-base-20000          36 ms      9        9      2.5      344      348      -3
+w-slice-20000         11 ms      0        9      3.2      344      352      -6
+w-base-60000          85 ms      7        7      7.2      520      520      +1
+w-slice-60000         28 ms      2        7      5.0      522      525      -2
+w-base-120000        128 ms      7        7      9.3      792      796      -4
+w-slice-120000        25 ms      7        7      5.9      796      797      -1
+w-master-60000        41 ms      7        7      3.9      518      521      -3
+w-mslice-60000        12 ms      0        7      3.6      520      525      -2
+w-master-120000       68 ms      7        7      6.2      795      801      -4
+w-mslice-120000       22 ms      7        7      6.0      795      796      -1
+w-texp-full-60000    156 ms      3        3      3.2      530      532     +11
+w-texp-slice-60000    15 ms      0        1      1.3      573      575     +45
+w-texp-full-120000   126 ms      2        2      2.3      809      810     +10
+w-texp-slice-120000    30 ms      1        1      1.8      851      859     +47
+vm-orig               48 ms     34       34      3.7      444      454     +27
+vm-slice3             25 ms      2       33      3.7      444      454     +23
+```

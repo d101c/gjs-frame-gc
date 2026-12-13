@@ -1,6 +1,7 @@
 // Bench workload, never shipped. Two knobs from the environment:
 //   CHURN_BALLAST_MB  approximate size of live JS data kept reachable
 //   CHURN_RATE        St widgets created and destroyed per second
+//   CHURN_GOBJECTS    actors with JS state kept alive (rooted wrappers)
 //   CHURN_STARVE      1 keeps the main loop from ever being idle
 //   CHURN_BUSY_MS     main loop held this many ms out of every 16
 // Destroying a widget drops a toggle ref, which is what schedules the
@@ -20,6 +21,21 @@ export default class Churn extends Extension {
             this._ballast.push({i, next: this._ballast[i >> 1] ?? null});
         this._box = new St.BoxLayout({visible: false});
         Main.uiGroup.add_child(this._box);
+        // CHURN_GOBJECTS=n: n actors kept alive in a hidden container, each with
+        // JS state, so each has a rooted wrapper as real shell UI does.
+        const gobjects = parseInt(GLib.getenv('CHURN_GOBJECTS') ?? '0');
+        this._keep = new St.Widget({visible: false});
+        Main.uiGroup.add_child(this._keep);
+        let group = null;
+        for (let i = 0; i < gobjects; i++) {
+            if (i % 250 === 0) {         // adding to one huge container is quadratic
+                group = new St.Widget();
+                this._keep.add_child(group);
+            }
+            const w = new St.Widget();
+            w._state = {i};
+            group.add_child(w);
+        }
         const perTick = Math.max(1, Math.round(rate / 20));
         this._id = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 50, () => {
             for (let i = 0; i < perTick; i++) {
@@ -44,7 +60,7 @@ export default class Churn extends Extension {
                 return GLib.SOURCE_CONTINUE;
             });
         }
-        console.log(`[churn] ballast ${mb} MB, ${rate} widgets/s`);
+        console.log(`[churn] ballast ${mb} MB, ${rate} widgets/s, ${gobjects} kept actors`);
     }
     disable() {
         GLib.source_remove(this._id);
@@ -53,6 +69,7 @@ export default class Churn extends Extension {
         if (this._starve)
             GLib.source_remove(this._starve);
         this._box.destroy();
+        this._keep.destroy();
         this._ballast = null;
     }
 }
