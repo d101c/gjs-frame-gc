@@ -1,14 +1,25 @@
 <!-- DRAFT, not posted. For https://gitlab.gnome.org/GNOME/gjs/-/merge_requests/1137 -->
+<!-- Before posting: make the repository public and put its URL in place of <REPO URL>. -->
+<!-- Section 3 is waiting for one run on a real session; remove this line once it is filled in or dropped. -->
 
 Performance numbers for this branch, since the description says it still needs
 performance testing.
 
-**Setup.** A headless GNOME Shell 51.0 (mozjs 140, Intel i7-8565U) with its own
-D-Bus session, loading a `libgjs` built from the tree under test. One extension
-creates and destroys 400 `St.Label` per second and keeps 53 MB of JS objects
-alive. `JS_GC_PROFILE=0` logs every major GC slice; resident memory is sampled
-once per second. 120 s per run, two runs each. Bench, raw logs and charts:
-<REPO URL>
+**Setup.** GNOME Shell 51.0, mozjs 140, Intel i7-8565U, with a `libgjs` built
+from the tree under test and `JS_GC_PROFILE=0` logging every major GC slice.
+Two kinds of run:
+
+- a headless shell with its own D-Bus session and one synthetic extension
+  (creates and destroys `St.Label`s, keeps a JS heap and a number of actors
+  alive);
+- a full desktop session in a VM, 17 extensions, a script driving it like a
+  user (overview, launching apps by search, switching and closing windows).
+
+Bench, raw logs and charts: <REPO URL>
+
+### 1. This branch against master
+
+Headless, 400 labels per second, 53 MB of live JS heap, 120 s, two runs each:
 
 | libgjs | longest GC pause | full collections | RSS at the end |
 |---|---|---|---|
@@ -18,28 +29,64 @@ once per second. 120 s per run, two runs each. Bench, raw logs and charts:
 Over 300 s: master 130 ms, 25 collections, 299 MB; this branch 190 ms,
 1 collection, 420 MB and still rising.
 
-So on this workload the branch does what it says, 1 forced collection instead
-of 10 to 25. The cost is that the one collection left
-(`LINUX_RSS_TRIGGER`, non-incremental, shrinking) is longer than a Big Hammer
-pause, and the shell holds 22 to 40% more memory in the meantime.
+On this workload the branch does what it says: 1 forced collection instead of
+10 to 25. The cost is that the collection left (`LINUX_RSS_TRIGGER`,
+non-incremental, shrinking) is longer than a Big Hammer pause, and the shell
+holds 22 to 40% more memory in the meantime. Lowering the RSS growth threshold
+from 25% to 5% and 2% (an experiment, with the sliced collection of section 2)
+brought the extra memory down to 11% and 7%.
 
-Two things I tried on top of the branch, in case they are useful:
+### 2. Running the forced collections in slices
 
-1. Running that collection incrementally from a `G_PRIORITY_LOW` idle source
-   with a 3 ms budget: longest pause 6 and 5 ms, same memory (359, 361 MB).
-   The same change on master, applied to the Big Hammer too: 5 and 4 ms,
-   293 and 299 MB, 12 and 11 collections. About 100 lines, opt-in through an
-   environment variable; patches are in the repository above.
-2. Lowering the RSS growth threshold from 25% to 5% and 2%, with the sliced
-   collection: 322 MB and 309–313 MB at the end, 3 collections, pauses of
-   5–6 ms.
+Something I tried on top, in case it is useful. The forced full collections
+(the Big Hammer on master, the RSS-triggered one on both) are started
+incrementally and continued from a `G_PRIORITY_LOW` idle source with a 3 ms
+budget, without compacting. About 100 lines, opt-in through an environment
+variable; patches for master and for this branch are in the repository.
 
-Limits of all this: one laptop, one synthetic workload, two runs per
-configuration, no real session with extensions. I did not capture Sysprof
-counters; I can if that is more useful than the engine's own log.
+Headless, same workload as above:
+
+| libgjs | longest GC pause | full collections | RSS at the end |
+|---|---|---|---|
+| master + slices | 5, 4 ms | 12, 11 | 293, 299 MB |
+| this branch + slices | 6, 5 ms | 1, 1 | 359, 361 MB |
+
+Desktop session in the VM, GJS 1.90.0, 300 s each:
+
+| | stock | 3 ms slices |
+|---|---|---|
+| desktop: longest pause per forced collection | 18 to 48 ms (33 collections) | 3 to 5 ms, one collection at 25 ms |
+| desktop with 18 windows open | 17 to 121 ms (36 collections) | 3 to 8 ms |
+| RSS at the end | 444 MB, 581 MB | 444 MB, 565 MB |
+
+**Where it stops working.** The first slice (root marking) and the start of
+sweeping are not interruptible, and both grow with the number of live GObject
+wrappers. With actors kept alive in the headless shell, 3 ms budget:
+
+| live actors with JS state | master, one go | master, sliced | this branch, sliced |
+|---|---|---|---|
+| 20 000 (GJS 1.90.0) | 36 ms | 11 ms | not measured |
+| 60 000 | 41 ms | 12 ms | 15 ms |
+| 120 000 | 68 ms | 22 ms, then 12 ms | 30 ms, then 7 ms |
+
+So slicing bounds the pause by the number of rooted wrappers, not by the
+budget. On this branch the bound is the same or slightly higher (one cycle
+measured per cell, so the difference between the last two columns is not
+significant). The VM desktops above stay well below that regime: their
+root-marking slice has a median of 3 ms.
+
+### 3. On a real session
+
+<!-- TO FILL IN from tools/journal-gc.py after the run on the real machine, or delete the section. -->
+
+### Limits
+
+One laptop; synthetic workloads or a scripted VM desktop without GPU
+acceleration; two runs per configuration at most. I did not capture Sysprof
+counters, only the engine's own log; I can if that is more useful.
 
 I could not reproduce or look into the `Gjs::Closure::marshal` crash reported
-above; the bench ran this branch for about 15 minutes in total without a crash.
+above. The bench ran this branch for more than 30 minutes in total without a crash.
 
 LLM disclosure: the bench, the patches and this comment were written with an
 LLM (Claude), which also ran the measurements. The figures are the tools'

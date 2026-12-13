@@ -80,8 +80,11 @@ does that.
 
 ### Known limits
 
-- The O(b) bound is not exact: root marking and parts of sweeping are not
-  interruptible. Slices of up to 13 ms were seen for a 3 ms budget.
+- The O(b) bound is not exact: root marking and the start of sweeping are not
+  interruptible, and both grow with the number of live GObject wrappers. With
+  actors kept alive in the bench, the longest slice for a 3 ms budget was
+  11 ms at 20 000 actors, 12 ms at 60 000 and 22 ms at 120 000 on master, and
+  15 and 30 ms on !1137 (`results/tables.md`, `w-*` runs).
 - The idle source runs when the loop is idle, not when a frame deadline is
   known. A slice can start just before a frame is due.
 - A main loop that is never idle starves the slices. It also starves the Big
@@ -89,8 +92,27 @@ does that.
   collection at all in those runs, and the patched one did one at most.
 - The "finish in one go" path was never reached in any run, so it is not
   exercised by the bench.
-- Every figure comes from one laptop and one synthetic workload, with two runs
-  per configuration. No run was done on a real session with extensions.
+- Every figure comes from one laptop, with two runs per configuration at most.
+  The workloads are synthetic, or a scripted desktop in a VM without GPU
+  acceleration.
+
+### In a desktop session
+
+The same comparison in a VM running a full GNOME Shell 51 session (GJS 1.90.0,
+17 extensions, a script opening the overview, launching apps, switching and
+closing windows), 300 s per session:
+
+| | stock | 3 ms slices |
+|---|---|---|
+| desktop: pause per forced collection | 18 to 48 ms | 3 to 5 ms, one collection at 25 ms |
+| desktop with 18 windows open | 17 to 121 ms | 3 to 8 ms |
+| resident memory at the end | 444 MB, 581 MB | 444 MB, 565 MB |
+
+![Desktop session in a VM](results/vm-desktop.png)
+
+`vm/` holds the scripts (`measure.sh`, `activity.py`); `real-session/` the
+ones to try the patched library in one's own session, with a rehearsal and an
+automatic way back.
 
 ## Reproducing
 
