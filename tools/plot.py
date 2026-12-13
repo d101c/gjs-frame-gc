@@ -2,6 +2,7 @@
 """Charts from bench runs.
 
   plot.py cross OUT.png  label=out/run-dir ...   longest pause + pauses over a frame + memory over time
+  plot.py late  OUT.png  "GJS 1.90.0"=out/stock,out/sliced ...   late frames, stock against sliced (CHURN_ANIMATE runs)
   plot.py scale OUT.png  before=out/a,out/b,...  after=out/c,out/d,...   pause against live heap
 
 Pauses come from the engine's own log (JS_GC_PROFILE lines in shell.log): one
@@ -108,5 +109,33 @@ def scale(out, groups):
     fig.savefig(out, dpi=160, bbox_inches="tight")
 
 
+def late(out, groups):
+    """Frames that came 25 ms or more after the previous one, per version: stock and sliced."""
+    import re
+    def count(run):
+        n = 0
+        for l in open(os.path.join(run, "shell.log"), errors="replace"):
+            m = re.search(r"\[frames\] \d+ \S+(.*)", l)
+            if m:
+                n += len(m.group(1).split())
+        return n
+    names = [g.split("=", 1)[0] for g in groups]
+    vals = [[count(r) for r in g.split("=", 1)[1].split(",")] for g in groups]
+    fig, ax = plt.subplots(figsize=(8, 0.9 + 1.0 * len(names)))
+    for i, v in enumerate(vals):
+        y = len(names) - 1 - i
+        for k, (x, lab) in enumerate(zip(v, ("stock", "3 ms slices"))):
+            yy = y + 0.17 - 0.34 * k
+            ax.barh(yy, x, height=0.3, color=SERIES[k], label=lab if i == 0 else None)
+            ax.text(x + 0.25, yy, f"{x}", va="center", color=INK, fontsize=10)
+    ax.set_yticks(range(len(names)), names[::-1])
+    ax.set_xlim(0, max(max(v) for v in vals) * 1.15)
+    ax.set_title("Late frames in 130 s of a 60 Hz animation (7800 frames)", loc="left", fontsize=11, color=INK, pad=28)
+    ax.tick_params(length=0); ax.xaxis.grid(True, color=GRID, lw=0.8); ax.set_axisbelow(True)
+    ax.spines["left"].set_visible(False)
+    ax.legend(frameon=False, loc="lower left", bbox_to_anchor=(0, 1.0), fontsize=9, ncols=2, borderaxespad=0)
+    fig.savefig(out, dpi=160, bbox_inches="tight")
+
+
 if __name__ == "__main__":
-    {"cross": cross, "scale": scale}[sys.argv[1]](sys.argv[2], sys.argv[3:])
+    {"cross": cross, "scale": scale, "late": late}[sys.argv[1]](sys.argv[2], sys.argv[3:])

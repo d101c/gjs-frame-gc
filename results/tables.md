@@ -99,3 +99,84 @@ run                 longest >frame full GCs  gc ms/s  rss end  rss max  growth
 real-slice3           41 ms     12       49      2.3      329      332      -2
 real-slice3    p99  2.27 ms | GC stalls  0 (worst   0.0 ms) | other stalls 36 (worst  79.1 ms)
 ```
+
+## Frame pacing (13 Dec 2026)
+
+Headless shell with one actor repainted on every frame (`CHURN_ANIMATE=1`), so
+the frame clock runs at 60 Hz. 400 labels/s, 30 MB of JS heap, 130 s, 7800
+frames per run. A late frame is an interval of 25 ms or more between two
+frames, timed in the shell before each redraw; `capture.syscap` is the shell's
+own Sysprof trace of the same run (`tools/shell-trace.py`, `tools/frames.py`).
+
+Every run, stock included, has one interval of 80 to 100 ms about 4.5 s after
+the measuring tools start, with no GC slice and no long mark in the trace, and
+sometimes one or two late frames in the first seconds of the shell. They are
+counted below.
+
+```
+run               frames  late  longest  late intervals (ms)
+f2-190              7800    15  100.6 ms  53 36 101 54 46 51 48 33 48 42 44 31 35 41 52
+f2-190-slice        7800     3   86.0 ms  28 28 86
+f2-master           7800    14   96.6 ms  55 42 97 39 46 48 32 34 49 34 34 47 33 33
+f2-master-slice     7800     1   90.0 ms  90
+f3-1137             7800     5  154.1 ms  66 31 154 25 102
+f3-1137-slice       7800     2   94.1 ms  29 94
+f-190               7800    14   95.0 ms  56 95 37 39 50 48 34 46 50 54 43 43 54 45
+f-190-slice         7800     1   95.3 ms  95
+o-master            4200     7   89.3 ms  50 89 34 73 57 40 46
+o-190               4200     8   83.8 ms  62 84 35 63 39 49 50 49
+o-master2           4200     9   88.5 ms  29 54 88 37 63 57 40 47 50
+run                 longest >frame full GCs  gc ms/s  rss end  rss max  growth
+f2-190                49 ms     12       12      3.3      267      267      +4
+f2-190-slice           4 ms      0       10      2.3      268      269      +2
+f2-master             34 ms     12       12      3.0      269      271      +2
+f2-master-slice        5 ms      0       10      2.3      269      271      +1
+f3-1137               98 ms      1        1      0.8      314      316     +47
+f3-1137-slice          5 ms      0        1      0.6      322      324     +46
+f-190                 38 ms     12       12      3.2      267      271      -2
+f-190-slice            4 ms      0       12      2.8      267      270      +1
+o-master              68 ms      5        5      3.3      269      273      -2
+o-190                 45 ms      6        6      3.5      268      271      -1
+o-master2             54 ms      6        6      3.7      265      270      -2
+```
+
+`o-*` are 60 s runs. The first series of master and !1137 runs (`f-master*`,
+`f-1137*`, `f2-1137*`) had bursts of main-loop stalls unrelated to GC (several
+hundred "other" stalls of 9 to 14 ms in `tools/attribute.py`, machine in use)
+and are left out. `f3-1137` had such a burst too (277 stalls); none of its five
+late frames can then be told apart from it except the 154 ms one, which is the
+RSS-triggered collection.
+
+Slice budget, master + patch, 100 s (6000 frames), and two
+heavier workloads (200 MB ballast; main loop held 8 ms out of every 16):
+
+```
+run               frames  late  longest  late intervals (ms)
+b-ms1               6000     2   89.8 ms  27 90
+b-ms5               6000     2   84.3 ms  30 84
+b-ms8               6000     1   84.4 ms  84
+b-ms12              6000     6   82.6 ms  27 25 83 30 27 28
+b-big               6000    10   94.9 ms  85 95 78 79 81 85 85 81 90 75
+b-big-ms3           6000     3   92.6 ms  32 26 93
+b-busy              6000    49   88.7 ms  27 26 37 26 34 26 25 25 67 25 25 25 26 25 89 46 25 26 25 25 26 25 47 27 26 25 26 56 26 26 25 45 26 26 45 25 
+b-busy-ms3          6000    30  104.5 ms  25 37 27 104 26 31 26 27 26 25 25 25 26 26 27 26 25 26 25 25 26 25 26 26 26 26 25 25 25 27
+run                 longest >frame full GCs  gc ms/s  rss end  rss max  growth
+b-ms1                  2 ms      0        5      1.5      275      282      +3
+b-ms5                  5 ms      0        8      2.5      270      273      -1
+b-ms8                  9 ms      0        9      2.9      270      274      -1
+b-ms12                12 ms      0        8      2.5      269      272      +0
+b-big                 78 ms      8        8      6.4      352      355      +1
+b-big-ms3              4 ms      0        8      5.6      360      361      +2
+b-busy                73 ms      9        9      3.8      268      272      -2
+b-busy-ms3             5 ms      0        9      2.9      269      272      +1
+```
+
+With a 12 ms budget the late frames at 10.8, 40.8, 60.8 and 80.8 s each fall
+on a collection (two slices of 12 ms back to back). From 1 to 8 ms no late
+frame falls on a slice. With 1 ms a cycle takes longer and fewer collections
+complete (5 in 90 s against 8 or 9).
+
+Sysprof: GJS marks a collection from JSGC_BEGIN to JSGC_END. With the test
+`tests/sliced-hammer.js` under `GJS_ENABLE_PROFILER=1` and 3 ms slices, the
+capture shows one "Garbage collection" mark of 9.2 ms for 1.4 ms of work in
+10 slices; with `patches/0003` it shows 10 marks, the longest 1.4 ms.

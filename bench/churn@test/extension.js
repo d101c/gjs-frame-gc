@@ -2,11 +2,14 @@
 //   CHURN_BALLAST_MB  approximate size of live JS data kept reachable
 //   CHURN_RATE        St widgets created and destroyed per second
 //   CHURN_GOBJECTS    actors with JS state kept alive (rooted wrappers)
+//   CHURN_ANIMATE    1 keeps a visible actor rotating, so the stage paints every frame
 //   CHURN_STARVE      1 keeps the main loop from ever being idle
 //   CHURN_BUSY_MS     main loop held this many ms out of every 16
 // Destroying a widget drops a toggle ref, which is what schedules the
 // "Big Hammer" in GJS; the ballast sets how much a full mark has to walk.
 import GLib from 'gi://GLib';
+import Clutter from 'gi://Clutter';
+import Meta from 'gi://Meta';
 import St from 'gi://St';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
@@ -60,6 +63,32 @@ export default class Churn extends Extension {
                 return GLib.SOURCE_CONTINUE;
             });
         }
+        // CHURN_ANIMATE=1: something on screen that changes every frame, so the
+        // frame clock runs at the monitor's rate and late frames can be counted.
+        if (GLib.getenv('CHURN_ANIMATE') === '1') {
+            this._spin = new St.Widget({width: 200, height: 200, x: 300, y: 300,
+                style: 'background-color: #2a78d6;'});
+            this._spin.set_pivot_point(0.5, 0.5);
+            Main.uiGroup.add_child(this._spin);
+            // A "later" that reschedules itself: the shell turns eased animations
+            // off when headless, this runs before every redraw and asks for the next.
+            let angle = 0, last = 0, frames = 0, late = [];
+            this._laters = global.compositor.get_laters();
+            this._later = this._laters.add(Meta.LaterType.BEFORE_REDRAW, () => {
+                this._spin.set_rotation_angle(Clutter.RotateAxis.Z_AXIS, angle = (angle + 1.5) % 360);
+                // Frame pacing, measured here: one "[frames]" line every 600 frames
+                // with the count and every interval of 25 ms or more (time:ms).
+                const now = GLib.get_monotonic_time();
+                if (last && now - last >= 25000)
+                    late.push(`${(now / 1e6).toFixed(3)}:${((now - last) / 1000).toFixed(1)}`);
+                last = now;
+                if (++frames % 600 === 0) {
+                    console.log(`[frames] ${frames} ${(now / 1e6).toFixed(3)} ${late.join(' ')}`);
+                    late = [];
+                }
+                return GLib.SOURCE_CONTINUE;
+            });
+        }
         console.log(`[churn] ballast ${mb} MB, ${rate} widgets/s, ${gobjects} kept actors`);
     }
     disable() {
@@ -68,6 +97,9 @@ export default class Churn extends Extension {
             GLib.source_remove(this._busy);
         if (this._starve)
             GLib.source_remove(this._starve);
+        if (this._later)
+            this._laters.remove(this._later);
+        this._spin?.destroy();
         this._box.destroy();
         this._keep.destroy();
         this._ballast = null;

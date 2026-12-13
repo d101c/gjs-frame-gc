@@ -58,6 +58,26 @@ Desktop session in the VM, GJS 1.90.0, 300 s each:
 | desktop with 18 windows open | 17 to 121 ms (36 collections) | 3 to 8 ms |
 | RSS at the end | 444 MB, 581 MB | 444 MB, 565 MB |
 
+Frames: the headless bench again, with one actor repainted on every frame so
+the frame clock runs at 60 Hz, 130 s (7800 frames). Frames arriving 25 ms or
+more after the previous one, timed before each redraw and checked against the
+shell's Sysprof trace (`org.gnome.Sysprof3.Profiler`):
+
+| libgjs | late frames, stock | late frames, 3 ms slices |
+|---|---|---|
+| GJS 1.90.0 | 14, 15 | 1, 3 |
+| master | 14 | 1 |
+| this branch | 5 | 2 |
+
+Stock: one late frame per forced collection. Sliced: none of the remaining
+ones falls on a GC slice (start-up, and one interval of about 90 ms a few
+seconds after the measuring tools start, in every run including stock).
+Budgets of 1 to 8 ms behave the same; at 12 ms frames start to be late again.
+
+One thing I ran into with Sysprof: the "Garbage collection" mark goes from
+JSGC_BEGIN to JSGC_END, so a sliced collection shows as one long mark, idle
+time included. A third small patch in the repository marks each slice instead.
+
 **Where it stops working.** The first slice (root marking) and the start of
 sweeping are not interruptible, and both grow with the number of live GObject
 wrappers. With actors kept alive in the headless shell, 3 ms budget:
@@ -97,8 +117,8 @@ I have not yet run the stock behaviour with the profile in the same session.
 ### Limits
 
 One laptop; synthetic workloads or a scripted VM desktop without GPU
-acceleration; two runs per configuration at most. I did not capture Sysprof
-counters, only the engine's own log; I can if that is more useful.
+acceleration; two runs per configuration at most. The Sysprof captures hold Mutter's frame marks only (the shell
+does not start GJS's profiler over D-Bus); the GC timings are the engine's own log.
 
 I could not reproduce or look into the `Gjs::Closure::marshal` crash reported
 above. The bench ran this branch for more than 30 minutes in total without a crash.

@@ -50,6 +50,26 @@ Other scenarios, all in `results/tables.md`: 300 s runs; a main loop held
 14 ms out of every 16; a 123 MB heap with 1 ms slices and a main loop held
 15 ms out of 16; a main loop that is never idle.
 
+### Late frames
+
+The same bench with one actor repainted on every frame, so that the frame clock
+runs at 60 Hz; a late frame is 25 ms or more between two frames (7800 frames
+per run, 400 labels per second, 30 MB heap):
+
+![Late frames](results/frames.png)
+
+On stock GJS one frame is late at every forced collection, by one to five
+refresh cycles. With 3 ms slices the late frames left (1 to 3 per run) do not
+fall on a collection: one comes about 4.5 s after the measuring tools start in
+every run, stock included, the others in the first seconds of the shell.
+Budgets of 1 to 8 ms give the same result; at 12 ms a frame is late at about
+every other collection. Tables in `results/tables.md`.
+
+The shell's own Sysprof trace (`tools/shell-trace.py`, the D-Bus interface
+`sysprof-cli --gnome-shell` uses) is recorded next to each of these runs and
+agrees with the count; `tools/frames.py` and `tools/syscap.py` read it without
+libsysprof.
+
 ## The patch
 
 `patches/0001-master-sliced-full-gc.patch` applies to GJS `master`;
@@ -63,6 +83,12 @@ of !1137. Nothing changes unless `GJS_GC_SLICE_MS=<n>` is set. With it:
   so memory is reclaimed as often as before;
 - the sliced collection does not compact, because compacting cannot be
   interrupted (it was the one 40–50 ms pause left).
+
+`patches/0003-profiler-one-mark-per-gc-slice.patch` goes on top of either: GJS
+gives Sysprof one "Garbage collection" mark from the start of a collection to
+its end, which for a sliced collection includes the idle time between slices
+(one 9.2 ms mark for 1.4 ms of work in the test). With it there is one mark per
+slice.
 
 ### Cost model
 
@@ -128,6 +154,10 @@ tools/attribute.py out/NAME                # which stalls are GC
 tools/plot.py cross out.png label=out/NAME ...
 gjs -m tests/sliced-hammer.js              # forced collection still collects
 ```
+
+`SYSPROF=1 CHURN_ANIMATE=1 bench/run.sh NAME 120` adds the Sysprof trace and
+the frame count (`tools/late.py`, `tools/frames.py`).
+`real-session/frame-check.py` does the same on one's own session.
 
 `tools/stall-probe.py` alone measures main-loop stalls of the running session,
 read-only.
