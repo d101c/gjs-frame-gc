@@ -14,7 +14,7 @@ cp -r "$HOME/.local/share/gnome-shell/extensions" "$T/data/gnome-shell/" 2>/dev/
 LOG="$T/shell.log"
 cat > "$T/inner.sh" <<IN
 gsettings set org.gnome.shell enabled-extensions "$EXT"
-env LD_LIBRARY_PATH=$LIB GJS_GC_SLICE_MS=$MS JS_GC_PROFILE=0 gnome-shell --mode=${MODE:-user} --headless --wayland --no-x11 --virtual-monitor 1280x800 --wayland-display=wayland-reh > "$LOG" 2>&1 &
+env LD_LIBRARY_PATH=$LIB GJS_GC_SLICE_MS=$MS JS_GC_PROFILE=0 ${REHEARSE_ENV:-} gnome-shell --mode=${MODE:-user} --headless --wayland --no-x11 --virtual-monitor 1280x800 --wayland-display=wayland-reh > "$LOG" 2>&1 &
 SH=\$!
 sleep $SECS
 if kill -0 \$SH 2>/dev/null; then echo alive > "$T/alive"; grep -m1 libgjs /proc/\$SH/maps | awk '{print \$6}' > "$T/lib"; fi

@@ -3,8 +3,12 @@
 # built with the system's own paths) with sliced
 # collections, from the next login. No root: a per-user systemd drop-in.
 #
-#   real-session/enable.sh [SLICE_MS] [profile]   default 3; 0 = patched library, original behaviour;
-#                                                 profile = log every GC slice to the journal (verbose)
+#   real-session/enable.sh [SLICE_MS] [profile|jsprofile]
+#       default 3; 0 = patched library, original behaviour;
+#       profile   = log every GC slice to the journal (verbose)
+#       jsprofile = profile, plus GJS's JavaScript profiler for the whole session:
+#                   ~/gjs-<pid>.syscap, about 2.5 MB a minute, read with tools/jsprof.py.
+#                   For one short session; run enable.sh again without it afterwards.
 #   real-session/disable.sh               back to the system libgjs
 #
 # The script first rehearses the start in a headless shell and stops if that
@@ -14,7 +18,10 @@
 set -eu
 R="$(cd "$(dirname "$0")/.." && pwd)"
 MS="${1:-3}"
-PROFILE=""; [ "${2:-}" = profile ] && PROFILE="Environment=JS_GC_PROFILE=0"
+PROFILE=""; REHEARSE_ENV=""
+[ "${2:-}" = profile ] && PROFILE="Environment=JS_GC_PROFILE=0"
+[ "${2:-}" = jsprofile ] && { PROFILE="Environment=JS_GC_PROFILE=0 GJS_ENABLE_PROFILER=1"; REHEARSE_ENV="GJS_ENABLE_PROFILER=1"; }
+export REHEARSE_ENV
 LIB="$HOME/.local/lib/gjs-frame-gc"
 UNIT="org.gnome.Shell@$(pgrep -u "$USER" -x gnome-shell -a | grep -o 'mode=[a-z]*' | head -1 | cut -d= -f2).service"
 D="$HOME/.config/systemd/user/$UNIT.d"
