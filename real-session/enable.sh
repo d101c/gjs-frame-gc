@@ -29,7 +29,7 @@ Environment=LD_LIBRARY_PATH=$LIB
 Environment=GJS_GC_SLICE_MS=$MS
 # Safety net: if the shell ever exits with a failure, remove this file so
 # that the next login uses the system libgjs again.
-ExecStopPost=/bin/sh -c '[ "\$SERVICE_RESULT" = success ] || rm -f "$D/50-gjs-frame-gc.conf"'
+ExecStopPost=/bin/sh -c '[ "\$\$SERVICE_RESULT" = success ] || rm -f "$D/50-gjs-frame-gc.conf"'
 CONF
 systemctl --user daemon-reload
 echo "Drop-in written: $D/50-gjs-frame-gc.conf (takes effect at next login)"
