@@ -3,7 +3,8 @@
 # built with the system's own paths) with sliced
 # collections, from the next login. No root: a per-user systemd drop-in.
 #
-#   real-session/enable.sh [SLICE_MS]     default 3; 0 = patched library, original behaviour
+#   real-session/enable.sh [SLICE_MS] [profile]   default 3; 0 = patched library, original behaviour;
+#                                                 profile = log every GC slice to the journal (verbose)
 #   real-session/disable.sh               back to the system libgjs
 #
 # The script first rehearses the start in a headless shell and stops if that
@@ -13,6 +14,7 @@
 set -eu
 R="$(cd "$(dirname "$0")/.." && pwd)"
 MS="${1:-3}"
+PROFILE=""; [ "${2:-}" = profile ] && PROFILE="Environment=JS_GC_PROFILE=0"
 LIB="$HOME/.local/lib/gjs-frame-gc"
 UNIT="org.gnome.Shell@$(pgrep -u "$USER" -x gnome-shell -a | grep -o 'mode=[a-z]*' | head -1 | cut -d= -f2).service"
 D="$HOME/.config/systemd/user/$UNIT.d"
@@ -27,6 +29,7 @@ cat > "$D/50-gjs-frame-gc.conf" <<CONF
 [Service]
 Environment=LD_LIBRARY_PATH=$LIB
 Environment=GJS_GC_SLICE_MS=$MS
+$PROFILE
 # Safety net: if the shell ever exits with a failure, remove this file so
 # that the next login uses the system libgjs again.
 ExecStopPost=/bin/sh -c '[ "\$\$SERVICE_RESULT" = success ] || rm -f "$D/50-gjs-frame-gc.conf"'
