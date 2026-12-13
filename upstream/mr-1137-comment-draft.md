@@ -80,9 +80,14 @@ My own session (GNOME Shell 51.0, GJS 1.90.0 with the patch, 24 extensions,
 ordinary use for 10 minutes, `JS_GC_PROFILE` in the journal and a probe timing
 a D-Bus call answered on the main loop):
 
-- 44 forced collections, 43 slices each on average, 15 ms of work per
-  collection; longest slice 3 ms in 43 of them, 5 ms in the other;
-- no main-loop stall of 8 ms or more coincided with a GC slice;
+- from one minute after login on: 44 forced collections, 43 slices each on
+  average, 15 ms of work per collection; longest slice 3 ms in 43 of them,
+  5 ms in the other;
+- in the first minute, while the session was still starting, two forced
+  collections had slices of 8 to 41 ms, interruptible marking slices
+  included; the budget is wall-clock time and the machine was saturated;
+- after that first minute, no main-loop stall of 8 ms or more coincided with
+  a GC slice;
 - resident memory flat (331 to 329 MB).
 
 The evening before, the stock library in the same setup (another session,
