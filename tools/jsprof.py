@@ -10,9 +10,10 @@ def load(path):
     d = open(path, "rb").read(); off = 256; names = {}; samples = []
     while off + 24 <= len(d):
         ln, cpu, pid, t, typ = struct.unpack_from("<HhiqB", d, off)
-        if ln < 24: break
+        if ln < 24 or off + ln > len(d): break
         if typ == 2:
             n, = struct.unpack_from("<H", d, off + 24)
+            if off + 40 + 8 * n > len(d): break       # capture still being written
             samples.append((t, struct.unpack_from(f"<{n}Q", d, off + 40)))
         elif typ == 7:
             n, = struct.unpack_from("<I", d, off + 24); p = off + 28
