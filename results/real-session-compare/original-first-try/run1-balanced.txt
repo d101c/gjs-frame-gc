@@ -1,0 +1,25 @@
+
+/home/sun/DEVELOPEMENT/gjs-frame-gc/out/real-frames/20261216-104226.syscap 22232264 bytes
+7156 frames over 120 s, period 16.67 ms; gaps >=25 ms: 23, >=30: 15, >=60: 3, longest 63 ms
+  +   8.62s   51 ms | cpu   53 wait   0 sleep   4 flt 0 | client  50 | GC 39 GC | 
+  +  18.64s   32 ms | cpu   38 wait   0 sleep   0 flt 0 | client  32 | GC 23 main thread busy, unmarked (JS timers, D-Bus, idle work) | 
+  +  28.61s   57 ms | cpu   48 wait   0 sleep  15 flt 0 | client  53 | GC 42 GC | 
+  +  38.61s   63 ms | cpu   56 wait   0 sleep  11 flt 0 | client  65 | GC 41 GC | 
+  +  48.63s   31 ms | cpu   36 wait   0 sleep   3 flt 0 | client  33 | GC 23 main thread busy, unmarked (JS timers, D-Bus, idle work) | 
+  +  61.66s   35 ms | cpu   32 wait   0 sleep   4 flt 0 | client  33 | main thread busy, unmarked (JS timers, D-Bus, idle work) | 
+  +  64.32s   36 ms | cpu   25 wait   0 sleep  15 flt 0 | client  34 | main thread busy, unmarked (JS timers, D-Bus, idle work) | 
+  +  68.61s   55 ms | cpu   50 wait   0 sleep  12 flt 0 | client  51 | GC 42 GC | 
+  +  78.61s   59 ms | cpu   51 wait   0 sleep  11 flt 0 | client  54 | GC 43 GC | 
+  +  88.61s   54 ms | cpu   46 wait   0 sleep  11 flt 0 | client  50 | GC 40 GC | 
+  +  98.61s   61 ms | cpu   57 wait   0 sleep  10 flt 0 | client  63 | GC 43 GC | 
+  + 108.61s   53 ms | cpu   48 wait   0 sleep  10 flt 0 | client  50 | GC 42 GC | 
+  + 114.08s   46 ms | cpu   34 wait   0 sleep  16 flt 0 | client  48 | main thread busy, unmarked (JS timers, D-Bus, idle work) | 
+  + 117.41s   33 ms | cpu   33 wait   0 sleep   3 flt 0 | client  49 | main thread busy, unmarked (JS timers, D-Bus, idle work) | 
+  + 118.61s   60 ms | cpu   59 wait   0 sleep   8 flt 0 | client  63 | GC 44 GC | 
+
+cause                                                         gaps  ms lost
+  GC                                                              9     364
+  main thread busy, unmarked (JS timers, D-Bus, idle work)        6     114
+
+main thread over the run: on CPU 21%, waiting for a CPU 0.1%; sampler period median 4.7 ms
+/home/sun/DEVELOPEMENT/gjs-frame-gc/out/real-frames/20261216-104226

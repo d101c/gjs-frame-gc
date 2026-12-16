@@ -1,0 +1,7 @@
+label original, shell pid 3070478, session age 186 s, 2026-12-16T10:42:21+01:00
+LD_LIBRARY_PATH=/home/sun/.local/lib/gjs-frame-gc
+GJS_GC_SLICE_MS=0
+JS_GC_PROFILE=0
+/home/sun/.local/lib/gjs-frame-gc/libgjs.so.0.0.0
+23
+VmRSS:	  374400 kB

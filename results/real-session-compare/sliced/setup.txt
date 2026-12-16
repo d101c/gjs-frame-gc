@@ -1,0 +1,7 @@
+label sliced, shell pid 3083194, session age 326 s, 2026-12-16T11:04:32+01:00
+LD_LIBRARY_PATH=/home/sun/.local/lib/gjs-frame-gc
+GJS_GC_SLICE_MS=3
+JS_GC_PROFILE=0
+/home/sun/.local/lib/gjs-frame-gc/libgjs.so.0.0.0
+23
+VmRSS:	  346924 kB

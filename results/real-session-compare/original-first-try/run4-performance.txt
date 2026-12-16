@@ -1,0 +1,146 @@
+
+/home/sun/DEVELOPEMENT/gjs-frame-gc/out/real-frames/20261216-104856.syscap 3021352 bytes
+998 frames over 119 s, period 16.67 ms; gaps >=25 ms: 209, >=30: 193, >=60: 112, longest 1003 ms
+  +   0.00s  798 ms | cpu    4 wait   0 sleep 801 flt 0 | client   0 | test window not animating (hidden): not a stall | 
+  +   0.80s  197 ms | cpu    1 wait   0 sleep 200 flt 0 | client   0 | test window not animating (hidden): not a stall | 
+  +   1.00s  999 ms | cpu    1 wait   0 sleep 1006 flt 0 | client   0 | test window not animating (hidden): not a stall | 
+  +   3.00s  999 ms | cpu    1 wait   0 sleep 1002 flt 0 | client   0 | test window not animating (hidden): not a stall | 
+  +   4.00s  999 ms | cpu    1 wait   0 sleep 1005 flt 0 | client   0 | test window not animating (hidden): not a stall | 
+  +   6.00s  999 ms | cpu    1 wait   0 sleep 1001 flt 0 | client   0 | test window not animating (hidden): not a stall | 
+  +   8.00s  999 ms | cpu    2 wait   0 sleep 1005 flt 0 | client   0 | test window not animating (hidden): not a stall | 
+  +  11.00s  201 ms | cpu    6 wait   0 sleep 198 flt 0 | client   0 | test window not animating (hidden): not a stall | 
+  +  11.20s  798 ms | cpu    9 wait   0 sleep 793 flt 0 | client   0 | test window not animating (hidden): not a stall | 
+  +  14.00s  999 ms | cpu    3 wait   0 sleep 1001 flt 0 | client   0 | test window not animating (hidden): not a stall | 
+  +  18.00s  999 ms | cpu    1 wait   0 sleep 1001 flt 0 | client   0 | test window not animating (hidden): not a stall | 
+  +  20.00s 1000 ms | cpu    1 wait   0 sleep 1002 flt 0 | client   0 | test window not animating (hidden): not a stall | 
+  +  21.00s 1000 ms | cpu    1 wait   0 sleep 1006 flt 0 | client   0 | test window not animating (hidden): not a stall | 
+  +  23.00s 1000 ms | cpu    1 wait   0 sleep 1004 flt 0 | client   0 | test window not animating (hidden): not a stall | 
+  +  24.00s  999 ms | cpu    1 wait   0 sleep 1004 flt 0 | client   0 | test window not animating (hidden): not a stall | 
+  +  28.00s 1000 ms | cpu    1 wait   0 sleep 1004 flt 0 | client   0 | test window not animating (hidden): not a stall | 
+  +  30.00s  999 ms | cpu    1 wait   0 sleep 1004 flt 0 | client   0 | test window not animating (hidden): not a stall | 
+  +  32.00s 1000 ms | cpu    1 wait   0 sleep 1006 flt 0 | client   0 | test window not animating (hidden): not a stall | 
+  +  34.00s  999 ms | cpu    7 wait   0 sleep 997 flt 0 | client   0 | test window not animating (hidden): not a stall | 
+  +  36.00s  999 ms | cpu    1 wait   0 sleep 999 flt 0 | client   0 | test window not animating (hidden): not a stall | 
+  +  40.00s 1000 ms | cpu    1 wait   0 sleep 1006 flt 0 | client   0 | test window not animating (hidden): not a stall | 
+  +  42.00s  999 ms | cpu    1 wait   0 sleep 1003 flt 0 | client   0 | test window not animating (hidden): not a stall | 
+  +  45.00s 1000 ms | cpu    1 wait   0 sleep 1006 flt 0 | client   0 | test window not animating (hidden): not a stall | 
+  +  47.00s  999 ms | cpu    1 wait   0 sleep 1004 flt 0 | client   0 | test window not animating (hidden): not a stall | 
+  +  50.00s  584 ms | cpu    5 wait   0 sleep 586 flt 0 | client   0 | test window not animating (hidden): not a stall | 
+  +  50.58s  416 ms | cpu    3 wait   0 sleep 419 flt 0 | client   0 | test window not animating (hidden): not a stall | 
+  +  51.00s  999 ms | cpu    1 wait   0 sleep 999 flt 0 | client   0 | test window not animating (hidden): not a stall | 
+  +  53.00s  999 ms | cpu    1 wait   0 sleep 1005 flt 0 | client   0 | test window not animating (hidden): not a stall | 
+  +  56.00s 1000 ms | cpu    3 wait   0 sleep 1001 flt 0 | client   0 | test window not animating (hidden): not a stall | 
+  +  57.00s  999 ms | cpu    1 wait   0 sleep 1006 flt 0 | client   0 | test window not animating (hidden): not a stall | 
+  +  60.00s  798 ms | cpu    4 wait   0 sleep 801 flt 0 | client   0 | test window not animating (hidden): not a stall | 
+  +  60.80s  202 ms | cpu    3 wait   0 sleep 200 flt 0 | client   0 | test window not animating (hidden): not a stall | 
+  +  61.00s 1000 ms | cpu    1 wait   0 sleep 1004 flt 0 | client   0 | test window not animating (hidden): not a stall | 
+  +  63.00s  999 ms | cpu    1 wait   0 sleep 1001 flt 0 | client   0 | test window not animating (hidden): not a stall | 
+  +  64.00s 1000 ms | cpu    1 wait   0 sleep 1004 flt 0 | client   0 | test window not animating (hidden): not a stall | 
+  +  66.00s  998 ms | cpu    1 wait   0 sleep 1002 flt 0 | client   0 | test window not animating (hidden): not a stall | 
+  +  69.00s  999 ms | cpu    1 wait   0 sleep 1003 flt 0 | client   0 | test window not animating (hidden): not a stall | 
+  +  71.00s  997 ms | cpu    1 wait   0 sleep 999 flt 0 | client   0 | test window not animating (hidden): not a stall | 
+  +  74.00s  999 ms | cpu    1 wait   0 sleep 1004 flt 0 | client   0 | test window not animating (hidden): not a stall | 
+  +  76.00s  999 ms | cpu    1 wait   0 sleep 1003 flt 0 | client   0 | test window not animating (hidden): not a stall | 
+  +  77.00s  999 ms | cpu    1 wait   0 sleep 1003 flt 0 | client   0 | test window not animating (hidden): not a stall | 
+  +  78.00s 1000 ms | cpu    1 wait   0 sleep 1004 flt 0 | client   0 | test window not animating (hidden): not a stall | 
+  +  80.00s 1000 ms | cpu    3 wait   0 sleep 999 flt 0 | client   0 | test window not animating (hidden): not a stall | 
+  +  82.00s 1000 ms | cpu    1 wait   0 sleep 1006 flt 0 | client   0 | test window not animating (hidden): not a stall | 
+  +  84.00s  999 ms | cpu    1 wait   0 sleep 1005 flt 0 | client   0 | test window not animating (hidden): not a stall | 
+  +  86.00s  999 ms | cpu    2 wait   0 sleep 1000 flt 0 | client   0 | test window not animating (hidden): not a stall | 
+  +  87.00s  999 ms | cpu    1 wait   0 sleep 1004 flt 0 | client   0 | test window not animating (hidden): not a stall | 
+  +  92.00s  999 ms | cpu    1 wait   0 sleep 1004 flt 0 | client   0 | test window not animating (hidden): not a stall | 
+  +  93.00s  999 ms | cpu    1 wait   0 sleep 1003 flt 0 | client   0 | test window not animating (hidden): not a stall | 
+  +  97.00s 1000 ms | cpu    1 wait   0 sleep 1001 flt 0 | client   0 | test window not animating (hidden): not a stall | 
+  +  99.00s  999 ms | cpu    1 wait   0 sleep 1001 flt 0 | client   0 | test window not animating (hidden): not a stall | 
+  + 102.00s  999 ms | cpu    1 wait   0 sleep 1003 flt 0 | client   0 | test window not animating (hidden): not a stall | 
+  + 103.00s 1000 ms | cpu    1 wait   0 sleep 1003 flt 0 | client   0 | test window not animating (hidden): not a stall | 
+  + 105.00s 1000 ms | cpu    1 wait   0 sleep 1004 flt 0 | client   0 | test window not animating (hidden): not a stall | 
+  + 106.00s  146 ms | cpu    8 wait   0 sleep 138 flt 0 | client   0 | test window not animating (hidden): not a stall | StageImpl::redraw_view_primary() 238ms 2073600 0,0,19; StageImpl::swap_framebuffer() 238ms ; OnscreenNative::swap_buffers_with 238ms 
+  + 106.15s  241 ms | cpu    8 wait   0 sleep 238 flt 0 | client   0 | test window not animating (hidden): not a stall | StageImpl::redraw_view_primary() 238ms 2073600 0,0,19; StageImpl::swap_framebuffer() 238ms ; OnscreenNative::swap_buffers_with 238ms 
+  + 107.22s   30 ms | cpu    4 wait   0 sleep  31 flt 0 | client   0 | test window not animating (hidden): not a stall | 
+  + 107.25s   33 ms | cpu    4 wait   0 sleep  34 flt 0 | client   0 | test window not animating (hidden): not a stall | 
+  + 107.28s   32 ms | cpu    4 wait   0 sleep  34 flt 0 | client   0 | test window not animating (hidden): not a stall | 
+  + 107.32s   32 ms | cpu    2 wait   0 sleep  32 flt 0 | client   0 | test window not animating (hidden): not a stall | 
+  + 107.35s   32 ms | cpu    4 wait   0 sleep  31 flt 0 | client   0 | test window not animating (hidden): not a stall | 
+  + 107.38s   32 ms | cpu    3 wait   0 sleep  32 flt 0 | client   0 | test window not animating (hidden): not a stall | 
+  + 107.42s   33 ms | cpu    5 wait   0 sleep  34 flt 0 | client   0 | test window not animating (hidden): not a stall | 
+  + 107.45s   32 ms | cpu    4 wait   0 sleep  31 flt 0 | client   0 | test window not animating (hidden): not a stall | 
+  + 107.48s   31 ms | cpu    5 wait   0 sleep  34 flt 0 | client   0 | test window not animating (hidden): not a stall | 
+  + 107.52s   32 ms | cpu    5 wait   0 sleep  34 flt 0 | client   0 | test window not animating (hidden): not a stall | 
+  + 107.55s   31 ms | cpu    3 wait   0 sleep  31 flt 0 | client   0 | test window not animating (hidden): not a stall | 
+  + 107.58s   33 ms | cpu    4 wait   0 sleep  31 flt 0 | client   0 | test window not animating (hidden): not a stall | 
+  + 107.62s   32 ms | cpu    4 wait   0 sleep  35 flt 0 | client   0 | test window not animating (hidden): not a stall | 
+  + 107.65s   32 ms | cpu    4 wait   0 sleep  31 flt 0 | client   0 | test window not animating (hidden): not a stall | 
+  + 107.68s   32 ms | cpu    3 wait   0 sleep  31 flt 0 | client   0 | test window not animating (hidden): not a stall | 
+  + 107.72s   32 ms | cpu    4 wait   0 sleep  35 flt 0 | client   0 | test window not animating (hidden): not a stall | 
+  + 107.75s   31 ms | cpu    4 wait   0 sleep  31 flt 0 | client   0 | test window not animating (hidden): not a stall | 
+  + 107.78s   33 ms | cpu    3 wait   0 sleep  31 flt 0 | client   0 | test window not animating (hidden): not a stall | 
+  + 107.82s   31 ms | cpu    4 wait   0 sleep  34 flt 0 | client   0 | test window not animating (hidden): not a stall | 
+  + 107.85s   33 ms | cpu    4 wait   0 sleep  35 flt 0 | client   0 | test window not animating (hidden): not a stall | 
+  + 107.88s   32 ms | cpu    3 wait   0 sleep  32 flt 0 | client   0 | test window not animating (hidden): not a stall | 
+  + 107.92s   32 ms | cpu    5 wait   0 sleep  30 flt 0 | client   0 | test window not animating (hidden): not a stall | 
+  + 107.95s   32 ms | cpu    5 wait   0 sleep  35 flt 0 | client   0 | test window not animating (hidden): not a stall | 
+  + 108.02s   31 ms | cpu    4 wait   0 sleep  31 flt 0 | client   0 | test window not animating (hidden): not a stall | 
+  + 108.05s   33 ms | cpu    4 wait   0 sleep  35 flt 0 | client   0 | test window not animating (hidden): not a stall | 
+  + 108.08s   32 ms | cpu    5 wait   0 sleep  34 flt 0 | client   0 | test window not animating (hidden): not a stall | 
+  + 108.13s   57 ms | cpu   58 wait   0 sleep   5 flt 0 | client   0 | test window not animating (hidden): not a stall | Stage::process_queued_events#e 31ms key-press; FrameClock::advance_timelines( 25ms ; Timeline::do_tick() 25ms 
+  + 108.18s   36 ms | cpu   29 wait   0 sleep   9 flt 0 | client   0 | test window not animating (hidden): not a stall | FrameClock::advance_timelines( 25ms ; Timeline::do_tick() 25ms ; Timeline::emit_frame_signal() 25ms 
+  + 108.22s   51 ms | cpu   58 wait   0 sleep   1 flt 0 | client   0 | test window not animating (hidden): not a stall | 
+  + 108.30s   36 ms | cpu   30 wait   0 sleep  12 flt 0 | client   0 | test window not animating (hidden): not a stall | 
+  + 108.38s   42 ms | cpu   44 wait   0 sleep   3 flt 0 | client   0 | test window not animating (hidden): not a stall | 
+  + 108.82s   33 ms | cpu    5 wait   0 sleep  33 flt 0 | client   0 | test window not animating (hidden): not a stall | 
+  + 109.12s   32 ms | cpu    4 wait   0 sleep  31 flt 0 | client   0 | test window not animating (hidden): not a stall | 
+  + 109.15s   32 ms | cpu    4 wait   0 sleep  31 flt 0 | client   0 | test window not animating (hidden): not a stall | 
+  + 109.28s   33 ms | cpu    5 wait   0 sleep  34 flt 0 | client   0 | test window not animating (hidden): not a stall | 
+  + 109.43s   32 ms | cpu    4 wait   0 sleep  30 flt 0 | client   0 | test window not animating (hidden): not a stall | 
+  + 109.75s   31 ms | cpu    5 wait   0 sleep  34 flt 0 | client   0 | test window not animating (hidden): not a stall | 
+  + 109.78s   32 ms | cpu    4 wait   0 sleep  31 flt 0 | client   0 | test window not animating (hidden): not a stall | 
+  + 109.89s   32 ms | cpu    6 wait   0 sleep  33 flt 0 | client   0 | test window not animating (hidden): not a stall | 
+  + 109.95s   32 ms | cpu    4 wait   0 sleep  31 flt 0 | client   0 | test window not animating (hidden): not a stall | 
+  + 110.02s   31 ms | cpu    3 wait   0 sleep  31 flt 0 | client   0 | test window not animating (hidden): not a stall | 
+  + 110.05s   32 ms | cpu    4 wait   0 sleep  30 flt 0 | client   0 | test window not animating (hidden): not a stall | 
+  + 110.15s   32 ms | cpu    3 wait   0 sleep  31 flt 0 | client   0 | test window not animating (hidden): not a stall | 
+  + 110.18s   32 ms | cpu    4 wait   0 sleep  31 flt 0 | client   0 | test window not animating (hidden): not a stall | 
+  + 110.22s   32 ms | cpu    5 wait   0 sleep  34 flt 0 | client   0 | test window not animating (hidden): not a stall | 
+  + 110.25s   32 ms | cpu    3 wait   0 sleep  32 flt 0 | client   0 | test window not animating (hidden): not a stall | 
+  + 110.29s   31 ms | cpu    4 wait   0 sleep  31 flt 0 | client   0 | test window not animating (hidden): not a stall | 
+  + 110.32s   33 ms | cpu    4 wait   0 sleep  35 flt 0 | client   0 | test window not animating (hidden): not a stall | 
+  + 110.35s   31 ms | cpu    3 wait   0 sleep  32 flt 0 | client   0 | test window not animating (hidden): not a stall | 
+  + 110.39s   32 ms | cpu    4 wait   0 sleep  30 flt 0 | client   0 | test window not animating (hidden): not a stall | 
+  + 110.42s   32 ms | cpu    3 wait   0 sleep  32 flt 0 | client   0 | test window not animating (hidden): not a stall | 
+  + 110.45s   32 ms | cpu    5 wait   0 sleep  34 flt 0 | client   0 | test window not animating (hidden): not a stall | 
+  + 110.49s   32 ms | cpu    4 wait   0 sleep  30 flt 0 | client   0 | test window not animating (hidden): not a stall | 
+  + 110.52s   32 ms | cpu    5 wait   0 sleep  34 flt 0 | client   0 | test window not animating (hidden): not a stall | 
+  + 110.55s   31 ms | cpu    3 wait   0 sleep  31 flt 0 | client   0 | test window not animating (hidden): not a stall | 
+  + 111.02s   32 ms | cpu    4 wait   0 sleep  30 flt 0 | client   0 | test window not animating (hidden): not a stall | 
+  + 111.05s   32 ms | cpu    5 wait   0 sleep  34 flt 0 | client   0 | test window not animating (hidden): not a stall | 
+  + 111.65s   32 ms | cpu    5 wait   0 sleep  34 flt 0 | client   0 | test window not animating (hidden): not a stall | 
+  + 111.75s   32 ms | cpu    5 wait   0 sleep  30 flt 0 | client   0 | test window not animating (hidden): not a stall | 
+  + 111.79s   32 ms | cpu    5 wait   0 sleep  34 flt 0 | client   0 | test window not animating (hidden): not a stall | 
+  + 112.19s   32 ms | cpu    4 wait   0 sleep  31 flt 0 | client   0 | test window not animating (hidden): not a stall | 
+  + 112.22s   32 ms | cpu    4 wait   0 sleep  31 flt 0 | client   0 | test window not animating (hidden): not a stall | 
+  + 112.29s   32 ms | cpu    3 wait   0 sleep  32 flt 0 | client   0 | test window not animating (hidden): not a stall | 
+  + 115.69s   33 ms | cpu    2 wait   0 sleep  32 flt 0 | client   0 | test window not animating (hidden): not a stall | 
+  + 115.72s   32 ms | cpu    4 wait   0 sleep  31 flt 0 | client   0 | test window not animating (hidden): not a stall | 
+  + 115.76s   31 ms | cpu    6 wait   0 sleep  33 flt 0 | client   0 | test window not animating (hidden): not a stall | 
+  + 115.79s   31 ms | cpu    4 wait   0 sleep  30 flt 0 | client   0 | test window not animating (hidden): not a stall | 
+  + 115.82s   33 ms | cpu    3 wait   0 sleep  32 flt 0 | client   0 | test window not animating (hidden): not a stall | 
+  + 115.86s   32 ms | cpu    4 wait   0 sleep  35 flt 0 | client   0 | test window not animating (hidden): not a stall | 
+  + 115.89s   33 ms | cpu    4 wait   0 sleep  34 flt 0 | client   0 | test window not animating (hidden): not a stall | 
+  + 115.92s   31 ms | cpu    4 wait   0 sleep  31 flt 0 | client   0 | test window not animating (hidden): not a stall | 
+  + 115.96s   32 ms | cpu    4 wait   0 sleep  31 flt 0 | client   0 | test window not animating (hidden): not a stall | 
+  + 116.29s   31 ms | cpu    5 wait   0 sleep  34 flt 0 | client   0 | test window not animating (hidden): not a stall | 
+  + 116.32s   33 ms | cpu    3 wait   0 sleep  32 flt 0 | client   0 | test window not animating (hidden): not a stall | 
+  + 116.36s   32 ms | cpu    5 wait   0 sleep  30 flt 0 | client   0 | test window not animating (hidden): not a stall | 
+  + 116.39s   32 ms | cpu    6 wait   0 sleep  33 flt 0 | client   0 | test window not animating (hidden): not a stall | 
+  + 117.26s   32 ms | cpu    6 wait   0 sleep  29 flt 0 | client   0 | test window not animating (hidden): not a stall | 
+  + 117.33s   33 ms | cpu    5 wait   0 sleep  34 flt 0 | client   0 | test window not animating (hidden): not a stall | 
+  + 117.39s   31 ms | cpu    4 wait   0 sleep  30 flt 0 | client   0 | test window not animating (hidden): not a stall | 
+  + 117.43s   32 ms | cpu    5 wait   0 sleep  34 flt 0 | client   0 | test window not animating (hidden): not a stall | 
+  + 118.58s   55 ms | cpu   59 wait   0 sleep   1 flt 0 | client   0 | test window not animating (hidden): not a stall | 
+
+cause                                                         gaps  ms lost
+  test window not animating (hidden): not a stall               137   50740
+
+main thread over the run: on CPU 2%, waiting for a CPU 0.0%; sampler period median 4.4 ms
+/home/sun/DEVELOPEMENT/gjs-frame-gc/out/real-frames/20261216-104856

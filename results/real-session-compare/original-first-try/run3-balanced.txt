@@ -1,0 +1,25 @@
+
+/home/sun/DEVELOPEMENT/gjs-frame-gc/out/real-frames/20261216-104646.syscap 12691280 bytes
+7198 frames over 120 s, period 16.68 ms; gaps >=25 ms: 18, >=30: 15, >=60: 3, longest 897 ms
+  +   8.88s   39 ms | cpu   43 wait   0 sleep   0 flt 0 | client  35 | GC 33 GC | 
+  +  12.86s   38 ms | cpu   28 wait   0 sleep  13 flt 0 | client  46 | main thread busy, unmarked (JS timers, D-Bus, idle work) | 
+  +  18.88s   54 ms | cpu   56 wait   0 sleep   1 flt 0 | client  52 | GC 43 GC | 
+  +  28.87s   56 ms | cpu   57 wait   0 sleep   1 flt 0 | client  51 | GC 37 main thread busy, unmarked (JS timers, D-Bus, idle work) | 
+  +  32.61s  102 ms | cpu   90 wait   0 sleep  16 flt 0 | client 113 | main thread busy, unmarked (JS timers, D-Bus, idle work) | 
+  +  38.87s   54 ms | cpu   52 wait   0 sleep   5 flt 0 | client  51 | GC 36 GC | 
+  +  42.69s  897 ms | cpu  534 wait   0 sleep 370 flt 0 | client 903 | main thread busy, unmarked (JS timers, D-Bus, idle work) | FrameClock::advance_timelines( 117ms ; Timeline::do_tick() 117ms ; Stage::maybe_relayout() 18ms 
+  +  43.59s   56 ms | cpu   59 wait   0 sleep   1 flt 0 | client  34 | main thread busy, unmarked (JS timers, D-Bus, idle work) | 
+  +  48.87s   69 ms | cpu   70 wait   0 sleep   0 flt 0 | client  68 | GC 68 GC | 
+  +  58.86s   56 ms | cpu   47 wait   0 sleep  16 flt 0 | client  53 | GC 45 GC | 
+  +  63.87s   46 ms | cpu   43 wait   0 sleep   7 flt 0 | client  52 | main thread busy, unmarked (JS timers, D-Bus, idle work) | 
+  +  71.87s   44 ms | cpu   43 wait   0 sleep   6 flt 0 | client  49 | GC 41 GC | 
+  +  95.87s   34 ms | cpu   28 wait   0 sleep  10 flt 0 | client  33 | GC 27 GC | 
+  + 107.86s   41 ms | cpu   28 wait   0 sleep  16 flt 0 | client  46 | GC 27 GC | 
+  + 112.16s   44 ms | cpu   35 wait   0 sleep  15 flt 0 | client  49 | main thread busy, unmarked (JS timers, D-Bus, idle work) | 
+
+cause                                                         gaps  ms lost
+  main thread busy, unmarked (JS timers, D-Bus, idle work)        7    1122
+  GC                                                              8     258
+
+main thread over the run: on CPU 13%, waiting for a CPU 0.1%; sampler period median 4.7 ms
+/home/sun/DEVELOPEMENT/gjs-frame-gc/out/real-frames/20261216-104646

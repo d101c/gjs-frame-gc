@@ -1,0 +1,3 @@
+1358 major GC slices in the last 10 min; JS heap 12 MB
+  MEM_PRESSURE         slices   1295  longest    3 ms  over 16.7 ms: 0
+  BG_TASK_FINISHED     slices     63  longest    0 ms  over 16.7 ms: 0

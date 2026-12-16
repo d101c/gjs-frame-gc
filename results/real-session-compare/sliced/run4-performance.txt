@@ -1,0 +1,8 @@
+
+/home/sun/DEVELOPEMENT/gjs-frame-gc/out/real-frames/20261216-111108.syscap 22386336 bytes
+7195 frames over 120 s, period 16.66 ms; gaps >=25 ms: 1, >=30: 0, >=60: 0, longest 28 ms
+
+cause                                                         gaps  ms lost
+
+main thread over the run: on CPU 7%, waiting for a CPU 0.0%; sampler period median 4.3 ms
+/home/sun/DEVELOPEMENT/gjs-frame-gc/out/real-frames/20261216-111108
