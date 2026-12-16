@@ -75,18 +75,31 @@ collection runs:
 | shell main thread on CPU (balanced / performance) | 21% / 7% | 22% / 7% | 22% / 7% |
 | RSS | 374 MB | 347 MB | 339 MB |
 
+The control row gave it away: one extension (Vitals) polls every 5 s, in
+phase with the Big Hammer, and makes frames late on its own. The same
+comparison with that extension disabled (22 extensions, 3 ms only):
+
+| | original | 3 ms slices |
+|---|---|---|
+| "balanced": collections with a frame interval ≥ 25 ms | 12 of 12, 9 of 9 (median 58, 51 ms; up to 71) | 0 of 12, 0 of 10 (up to 20 ms) |
+| same, control | 0 of 11, 1 of 8 | 0 of 11, 0 of 9 |
+| "performance": collections with a frame interval ≥ 25 ms | 8 of 10, 4 of 11 (up to 40 ms) | 1 of 12, 1 of 12 (29, 28 ms) |
+| same, control | 0 of 10, 0 of 10 | 0 of 11, 0 of 11 |
+| frame intervals ≥ 25 ms in the whole run (balanced; performance) | 26, 12; 9, 7 | 9, 5; 1, 2 |
+
 How I read it:
 
-- with the CPU at full frequency, an unsliced collection costs a frame about
-  half of the time and a sliced one almost never;
-- in "balanced" the 40 to 69 ms intervals are gone, but I cannot say that a
-  sliced collection no longer costs a frame there: an extension's 5 s timer
-  lands on the same ticks and makes frames late on its own in the sliced
-  sessions (the control row), much less so in the original session, and I do
-  not know why the sessions differ on that;
-- 1 ms against 3 ms: no difference I can measure, on the bench either (five
-  workloads, same late frames, same number of collections completed, same
-  memory); budgets up to 8 ms behave the same, at 12 ms frames are late again.
+- on this desktop every unsliced Big Hammer costs a frame in "balanced" (the
+  interval is 50 to 60 ms, so two or three frames), and about half of them
+  with the CPU at full frequency;
+- sliced, 2 collections of 46 still sit next to a late frame (28, 29 ms),
+  none in "balanced";
+- the first table, taken with the polling extension on, cannot show this:
+  there the sliced "balanced" rows are no better than their control;
+- 1 ms against 3 ms: 0 of 23 against 2 of 20 in "performance" in the first
+  table, too few to tell apart; on the bench no difference (five workloads,
+  same late frames, same number of collections completed, same memory);
+  budgets up to 8 ms behave the same, at 12 ms frames are late again.
 
 Before this comparison the patched library ran my session for 47 hours with
 3 ms slices, without a crash.

@@ -288,6 +288,25 @@ frames late in two logins and not in the third is not known. The classifier of
 `why-late.py` counts those frames as "main thread busy", not GC, which is why
 the table above says 0.
 
+### Same, with the Vitals extension disabled (16 December, afternoon)
+
+Vitals polls every 5 s, in phase with the 10 s Big Hammer, which is what made
+the control rows late above. With it disabled (22 extensions), one login per
+column, `compare.sh` as before:
+
+| | original | 3 ms slices |
+|---|---|---|
+| balanced: collections with a frame interval >= 25 ms | 12 of 12, 9 of 9 (median 58, 51 ms; up to 71) | 0 of 12, 0 of 10 (up to 20 ms) |
+| balanced: control | 0 of 11, 1 of 8 | 0 of 11, 0 of 9 |
+| performance: collections with a frame interval >= 25 ms | 8 of 10, 4 of 11 (up to 40 ms) | 1 of 12, 1 of 12 (29, 28 ms) |
+| performance: control | 0 of 10, 0 of 10 | 0 of 11, 0 of 11 |
+| frame intervals >= 25 ms in the whole 120 s run (balanced; performance) | 26, 12; 9, 7 | 9, 5; 1, 2 |
+| longest frame interval (balanced; performance) | 167, 57 ms; 31, 40 ms | 37, 29 ms; 29, 30 ms |
+| longest GC slice | 58 ms | 3 ms |
+| RSS at the end | 361 MB | 349 MB |
+
+Raw output: `results/real-session-compare/per-collection-novitals.txt`.
+
 ### GJS master of 16 December (c5ff3a8b) with the two patches
 
 Branch `frame-gc-next`: both commits cherry-pick without conflict, build
