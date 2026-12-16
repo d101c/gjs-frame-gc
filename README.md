@@ -72,7 +72,8 @@ libsysprof.
 
 ## The patch
 
-`patches/0001-master-sliced-full-gc.patch` applies to GJS `master`;
+`patches/0001-master-sliced-full-gc.patch` applies to GJS `master` (c5ff3a8b,
+16 December) and to 1.90.0;
 `patches/0002-mr1137-sliced-full-gc.patch` is the same change for the branch
 of !1137. Nothing changes unless `GJS_GC_SLICE_MS=<n>` is set. With it:
 

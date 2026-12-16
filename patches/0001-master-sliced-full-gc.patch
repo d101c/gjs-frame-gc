@@ -1,7 +1,7 @@
-From 4e2affb39d2982e9b5fa6438b924b7a066f67449 Mon Sep 17 00:00:00 2001
+From fd81a1da05d4d36ad21b70597f9cdcc87bd36e51 Mon Sep 17 00:00:00 2001
 From: d101c <julien.griffi@gmail.com>
 Date: Sat, 12 Dec 2026 15:04:53 +0100
-Subject: [PATCH] context: Run forced full GCs in idle-time slices (opt-in)
+Subject: [PATCH 1/2] context: Run forced full GCs in idle-time slices (opt-in)
 
 GJS does two kinds of full, non-incremental collection on the main loop:
 the "Big Hammer" every 10 seconds while toggle refs are being dropped, and
@@ -24,7 +24,7 @@ Without the variable nothing changes.
  3 files changed, 103 insertions(+), 3 deletions(-)
 
 diff --git a/gjs/context-private.h b/gjs/context-private.h
-index 9161120c..0a846e00 100644
+index 4409d565..8e036669 100644
 --- a/gjs/context-private.h
 +++ b/gjs/context-private.h
 @@ -91,6 +91,8 @@ class GjsContextPrivate : public JS::JobQueue {
@@ -44,7 +44,7 @@ index 9161120c..0a846e00 100644
      void on_garbage_collection(JSGCStatus, JS::GCReason);
  
      class SavedQueue;
-@@ -278,6 +281,7 @@ class GjsContextPrivate : public JS::JobQueue {
+@@ -280,6 +283,7 @@ class GjsContextPrivate : public JS::JobQueue {
  
      void schedule_gc() { schedule_gc_internal(true); }
      void schedule_gc_if_needed();
@@ -53,10 +53,10 @@ index 9161120c..0a846e00 100644
      void report_unhandled_exception() { m_unhandled_exception = true; }
      void exit(uint8_t exit_code);
 diff --git a/gjs/context.cpp b/gjs/context.cpp
-index bcad0fa8..3d61b0a1 100644
+index e69e61c9..7502b166 100644
 --- a/gjs/context.cpp
 +++ b/gjs/context.cpp
-@@ -59,6 +59,7 @@
+@@ -60,6 +60,7 @@
  #include <js/Realm.h>
  #include <js/RootingAPI.h>
  #include <js/ScriptPrivate.h>
@@ -64,7 +64,7 @@ index bcad0fa8..3d61b0a1 100644
  #include <js/SourceText.h>
  #include <js/String.h>  // for JS_NewStringCopyZ
  #include <js/TracingAPI.h>
-@@ -467,6 +468,10 @@ void GjsContextPrivate::dispose() {
+@@ -470,6 +471,10 @@ void GjsContextPrivate::dispose() {
              g_source_remove(m_auto_gc_id);
              m_auto_gc_id = 0;
          }
@@ -75,7 +75,7 @@ index bcad0fa8..3d61b0a1 100644
  
          gjs_debug(GJS_DEBUG_CONTEXT, "Ending trace on global object");
          JS_RemoveExtraGCRootsTracer(m_cx, &GjsContextPrivate::trace, this);
-@@ -882,13 +887,100 @@ GjsContext* gjs_context_new_with_search_path(char** search_path) {
+@@ -885,13 +890,100 @@ GjsContext* gjs_context_new_with_search_path(char** search_path) {
          g_object_new(GJS_TYPE_CONTEXT, "search-path", search_path, nullptr));
  }
  
@@ -178,10 +178,10 @@ index bcad0fa8..3d61b0a1 100644
          gjs_gc_if_needed(gjs->m_cx);
      }
 diff --git a/gjs/jsapi-util.cpp b/gjs/jsapi-util.cpp
-index af0f81c9..7014ce80 100644
+index 671f091b..f28caf0d 100644
 --- a/gjs/jsapi-util.cpp
 +++ b/gjs/jsapi-util.cpp
-@@ -642,8 +642,12 @@ void gjs_gc_if_needed(JSContext* cx) {
+@@ -641,8 +641,12 @@ void gjs_gc_if_needed(JSContext* cx) {
      // swapping is going on, better to GC.
      if (rss > linux_rss_trigger) {
          linux_rss_trigger = std::min(UINT64_C(0xffff'ffff), rss + (rss / 4));

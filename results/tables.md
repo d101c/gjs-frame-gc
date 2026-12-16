@@ -229,3 +229,81 @@ slices per collection    1          21        42
 collection, start to end 23 ms      27 ms     27 ms
 longest slice            46 ms      3 ms      3 ms
 ```
+
+### Frames around each forced collection (16 December)
+
+`tools/per-collection.py` on the same captures: for every forced collection,
+the longest interval between two frame dispatches while it runs, and as a
+control the same 5 s later when no collection runs there.
+
+```
+## original, balanced
+20261216-104226
+   collections:              11, late (>=25 ms) 11, median 55.2, max   63  [51 32 57 63 31 55 59 54 61 53 60]
+   5 s later, no collection: 10, late (>=25 ms)  1, median 19.0, max   28  [17 25 18 20 28 25 19 17 17 19]
+20261216-104646
+   collections:               9, late (>=25 ms)  9, median 54.0, max   69  [39 54 56 54 69 56 44 34 41]
+   5 s later, no collection:  9, late (>=25 ms)  2, median 16.9, max   46  [19 17 27 17 17 46 17 17 17]
+## original, performance
+20261216-104436
+   collections:              10, late (>=25 ms)  4, median 23.9, max   36  [24 24 25 36 23 20 22 23 36 35]
+   5 s later, no collection:  9, late (>=25 ms)  0, median 16.9, max   17  [17 17 17 17 17 17 17 17 17]
+## 3 ms, balanced
+20261216-110438
+   collections:              11, late (>=25 ms)  2, median 19.3, max   29  [19 29 19 18 18 19 19 18 17 26 19]
+   5 s later, no collection: 11, late (>=25 ms)  6, median 25.1, max   33  [25 29 18 33 29 18 19 29 19 25 20]
+20261216-110858
+   collections:              11, late (>=25 ms)  8, median 27.1, max   34  [30 29 27 25 27 27 18 34 29 20 20]
+   5 s later, no collection: 11, late (>=25 ms)  7, median 26.0, max   37  [17 17 18 36 31 26 31 26 37 26 17]
+## 3 ms, performance
+20261216-110648
+   collections:              10, late (>=25 ms)  1, median 17.8, max   31  [19 17 17 17 31 18 18 17 18 20]
+   5 s later, no collection: 10, late (>=25 ms)  0, median 16.9, max   18  [17 17 17 17 17 17 17 17 18 17]
+20261216-111108
+   collections:              10, late (>=25 ms)  1, median 18.6, max   28  [18 19 17 28 19 18 22 18 17 19]
+   5 s later, no collection: 10, late (>=25 ms)  0, median 16.9, max   17  [17 17 17 17 17 17 17 17 17 17]
+## 1 ms, balanced
+20261216-112944
+   collections:              11, late (>=25 ms)  4, median 19.4, max   34  [26 18 28 26 19 20 19 17 34 17 19]
+   5 s later, no collection: 11, late (>=25 ms)  6, median 26.1, max   30  [17 18 17 28 17 30 26 27 19 26 28]
+20261216-113404
+   collections:              11, late (>=25 ms)  7, median 26.0, max   31  [20 26 26 17 26 31 27 27 26 17 20]
+   5 s later, no collection: 11, late (>=25 ms)  3, median 18.3, max   33  [26 18 20 18 26 19 17 18 18 33 18]
+## 1 ms, performance
+20261216-113154
+   collections:              11, late (>=25 ms)  0, median 17.0, max   19  [17 17 17 19 17 17 17 17 17 17 17]
+   5 s later, no collection: 11, late (>=25 ms)  0, median 16.9, max   18  [17 17 17 18 17 17 17 17 17 17 17]
+20261216-113615
+   collections:              12, late (>=25 ms)  0, median 17.2, max   19  [17 17 19 18 17 18 17 17 17 17 17 17]
+   5 s later, no collection: 12, late (>=25 ms)  0, median 16.9, max   17  [17 17 17 17 17 17 17 17 17 17 17 17]
+```
+
+Performance profile: an unsliced collection costs a frame 4 times out of 10,
+a sliced one 2 times out of 20 (3 ms) or 0 out of 23 (1 ms). Balanced: the 40
+to 69 ms intervals are gone, but about half of the sliced collections still
+sit next to a late frame, and so do the control ticks of the sliced sessions
+(13 of 22, 9 of 22), which are almost clean in the original session (3 of
+19). An extension's 5 s timer runs in phase with the collections; why it makes
+frames late in two logins and not in the third is not known. The classifier of
+`why-late.py` counts those frames as "main thread busy", not GC, which is why
+the table above says 0.
+
+### GJS master of 16 December (c5ff3a8b) with the two patches
+
+Branch `frame-gc-next`: both commits cherry-pick without conflict, build
+(`libgjs.so.0.0.0`, `gjs-console`), `tests/sliced-hammer.js` passes unset,
+at 3 ms and at 1 ms. Bench, 400 labels/s, 50 MB heap, runs interleaved,
+machine in use (1000 to 1700 unrelated stalls per run):
+
+```
+run               frames  late  longest  late intervals (ms)
+n-next-orig1        7800    19  107.9 ms  72 108 43 82 77 31 78 75 77 26 67 62 72 43 27 36 63 25 70
+n-next-ms3-1        7800     6  120.1 ms  37 120 26 26 26 26
+n-next-orig2        7800    24  129.3 ms  29 96 72 25 129 25 76 26 78 65 114 26 75 64 27 66 64 27 29 70 69 25 74 43
+n-next-ms3-2        7800     7  130.9 ms  27 25 131 26 25 27 26
+run                 longest >frame full GCs  gc ms/s  rss end  rss max  growth
+n-next-orig1          65 ms     11       11      5.4      268      272      -2
+n-next-ms3-1           5 ms      0       12      4.4      266      268      +3
+n-next-orig2          95 ms     12       12      6.3      265      268      +1
+n-next-ms3-2           5 ms      0       10      4.5      268      269      +3
+```

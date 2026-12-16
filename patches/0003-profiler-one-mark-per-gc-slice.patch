@@ -1,7 +1,7 @@
-From 7ea018fed37bad312da152b572e7385d23498e3a Mon Sep 17 00:00:00 2001
+From 43c80f25881ee4bf3a9f4df904ee4439629c6074 Mon Sep 17 00:00:00 2001
 From: d101c <julien.griffi@gmail.com>
 Date: Sun, 13 Dec 2026 19:52:57 +0100
-Subject: [PATCH] profiler: One mark per GC slice
+Subject: [PATCH 2/2] profiler: One mark per GC slice
 
 The "Garbage collection" mark went from JSGC_BEGIN to JSGC_END, which for an
 incremental collection is the whole cycle, idle time between slices included.
@@ -14,10 +14,10 @@ Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
  1 file changed, 13 insertions(+), 3 deletions(-)
 
 diff --git a/gjs/context.cpp b/gjs/context.cpp
-index 3d61b0a1..3dfb2da4 100644
+index 7502b166..f9f07185 100644
 --- a/gjs/context.cpp
 +++ b/gjs/context.cpp
-@@ -686,6 +686,19 @@ GjsContextPrivate::GjsContextPrivate(JSContext* cx, GjsContext* public_context)
+@@ -689,6 +689,19 @@ GjsContextPrivate::GjsContextPrivate(JSContext* cx, GjsContext* public_context)
              cx, &ObjectInstance::update_heap_wrapper_weak_pointers, nullptr))
          gjs_error("Failed to add weak pointer callback");
  
@@ -37,7 +37,7 @@ index 3d61b0a1..3dfb2da4 100644
      const char* env_profiler = g_getenv("GJS_ENABLE_PROFILER");
      if (env_profiler || m_should_listen_sigusr2)
          m_should_profile = true;
-@@ -1025,9 +1038,6 @@ void GjsContextPrivate::schedule_gc_if_needed() {
+@@ -1028,9 +1041,6 @@ void GjsContextPrivate::schedule_gc_if_needed() {
  
  void GjsContextPrivate::on_garbage_collection(JSGCStatus status,
                                                JS::GCReason reason) {

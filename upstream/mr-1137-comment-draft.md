@@ -1,24 +1,20 @@
 <!-- DRAFT, not posted. For https://gitlab.gnome.org/GNOME/gjs/-/merge_requests/1137 -->
 <!-- Before posting: make the repository public and put its URL in place of <REPO URL>. -->
 
-Performance numbers for this branch, since the description says it still needs
-performance testing.
+Some performance numbers for this branch, since the description says it still
+needs performance testing. Measurements first; there is a small experiment at
+the end that I can turn into a merge request if it is of any use.
 
-**Setup.** GNOME Shell 51.0, mozjs 140, Intel i7-8565U, with a `libgjs` built
-from the tree under test and `JS_GC_PROFILE=0` logging every major GC slice.
-Two kinds of run:
-
-- a headless shell with its own D-Bus session and one synthetic extension
-  (creates and destroys `St.Label`s, keeps a JS heap and a number of actors
-  alive);
-- a full desktop session in a VM, 17 extensions, a script driving it like a
-  user (overview, launching apps by search, switching and closing windows).
-
-Bench, raw logs and charts: <REPO URL>
+**Setup.** GNOME Shell 51.0, mozjs 140, Intel i7-8565U laptop, a `libgjs`
+built from the tree under test, `JS_GC_PROFILE=0` logging every major GC
+slice. The bench is a headless shell with its own D-Bus session and one
+synthetic extension (creates and destroys `St.Label`s, keeps a JS heap and a
+number of actors alive, repaints one actor on every frame so the frame clock
+runs at 60 Hz). Bench, tools, raw logs: <REPO URL>
 
 ### 1. This branch against master
 
-Headless, 400 labels per second, 53 MB of live JS heap, 120 s, two runs each:
+400 labels per second, 53 MB of live JS heap, 120 s, two runs each:
 
 | libgjs | longest GC pause | full collections | RSS at the end |
 |---|---|---|---|
@@ -26,102 +22,103 @@ Headless, 400 labels per second, 53 MB of live JS heap, 120 s, two runs each:
 | this branch (b106f61a) | 434, 399 ms | 1, 1 | 353, 360 MB |
 
 Over 300 s: master 130 ms, 25 collections, 299 MB; this branch 190 ms,
-1 collection, 420 MB and still rising.
+1 collection, 420 MB and still rising when the run ended.
 
-On this workload the branch does what it says: 1 forced collection instead of
-10 to 25. The cost is that the collection left (`LINUX_RSS_TRIGGER`,
-non-incremental, shrinking) is longer than a Big Hammer pause, and the shell
-holds 22 to 40% more memory in the meantime. Lowering the RSS growth threshold
-from 25% to 5% and 2% (an experiment, with the sliced collection of section 2)
-brought the extra memory down to 11% and 7%.
+Frames arriving 25 ms or more after the previous one, out of 7800: master 14,
+this branch 5.
 
-### 2. Running the forced collections in slices
+So the branch does what it says, 1 forced collection instead of 10 to 25, and
+fewer late frames. The cost on this workload: the collection that is left
+(`LINUX_RSS_TRIGGER`, non-incremental, shrinking) is longer than a Big Hammer
+pause, and the shell holds 22 to 40% more memory in the meantime.
 
-Something I tried on top, in case it is useful. The forced full collections
-(the Big Hammer on master, the RSS-triggered one on both) are started
-incrementally and continued from a `G_PRIORITY_LOW` idle source with a 3 ms
-budget, without compacting. About 100 lines, opt-in through an environment
-variable; patches for master and for this branch are in the repository.
+I could not reproduce or look into the `Gjs::Closure::marshal` crash reported
+above. The bench ran this branch for more than 30 minutes in total without a
+crash.
 
-Headless, same workload as above:
+### 2. An experiment: the forced collections in slices
 
-| libgjs | longest GC pause | full collections | RSS at the end |
+Independent of the toggle-ref work, I tried running the forced full
+collections (the Big Hammer on master, the RSS-triggered one on both)
+incrementally: started with a budget, continued from a `G_PRIORITY_LOW` idle
+source, no compacting, finished in one go if the next one comes due. About
+100 lines, off unless `GJS_GC_SLICE_MS` is set.
+
+Bench, same workload, 3 ms budget:
+
+| libgjs | longest GC pause | late frames of 7800 | RSS at the end |
 |---|---|---|---|
-| master + slices | 5, 4 ms | 12, 11 | 293, 299 MB |
-| this branch + slices | 6, 5 ms | 1, 1 | 359, 361 MB |
+| master | 131, 148 ms | 14 | 289, 290 MB |
+| master + slices | 5, 4 ms | 1 | 293, 299 MB |
+| this branch | 434, 399 ms | 5 | 353, 360 MB |
+| this branch + slices | 6, 5 ms | 2 | 359, 361 MB |
 
-Desktop session in the VM, GJS 1.90.0, 300 s each:
+None of the late frames left falls on a GC slice.
 
-| | stock | 3 ms slices |
-|---|---|---|
-| desktop: longest pause per forced collection | 18 to 48 ms (33 collections) | 3 to 5 ms, one collection at 25 ms |
-| desktop with 18 windows open | 17 to 121 ms (36 collections) | 3 to 8 ms |
-| RSS at the end | 444 MB, 581 MB | 444 MB, 565 MB |
+Master as of today (c5ff3a8b), same workload on a busier machine: longest
+pause 65, 95 ms and 19, 24 late frames; with slices 5, 5 ms and 6, 7.
 
-Frames: the headless bench again, with one actor repainted on every frame so
-the frame clock runs at 60 Hz, 130 s (7800 frames). Frames arriving 25 ms or
-more after the previous one, timed before each redraw and checked against the
-shell's Sysprof trace (`org.gnome.Sysprof3.Profiler`):
+My own session (GJS 1.90.0 with the patch, 23 extensions, desktop left alone,
+a fresh login for each column, 120 s runs, two per cell where it says "a, b").
+For every forced collection, the longest interval between two frame
+dispatches while it runs; "control" is the same 5 seconds later, when no
+collection runs:
 
-| libgjs | late frames, stock | late frames, 3 ms slices |
-|---|---|---|
-| GJS 1.90.0 | 14, 15 | 1, 3 |
-| master | 14 | 1 |
-| this branch | 5 | 2 |
+| | original | 3 ms slices | 1 ms slices |
+|---|---|---|---|
+| power profile "performance": collections with a frame interval ≥ 25 ms | 4 of 10 (up to 36 ms) | 1 of 10, 1 of 10 (31, 28 ms) | 0 of 11, 0 of 12 |
+| same, control | 0 of 9 | 0 of 10, 0 of 10 | 0 of 11, 0 of 12 |
+| power profile "balanced": collections with a frame interval ≥ 25 ms | 11 of 11, 9 of 9 (median 55 ms, up to 69) | 2 of 11, 8 of 11 (up to 34 ms) | 4 of 11, 7 of 11 (up to 34 ms) |
+| same, control | 1 of 10, 2 of 9 | 6 of 11, 7 of 11 | 6 of 11, 3 of 11 |
+| longest GC slice | 68 ms | 3 ms | 3 ms (one sweeping slice of 10 ms before the runs) |
+| GC work per collection (balanced / performance) | 25 to 43 ms, one of 60 / 15 ms | 21 to 31 ms / 14 to 15 ms | 18 to 30 ms / 15 to 17 ms |
+| shell main thread on CPU (balanced / performance) | 21% / 7% | 22% / 7% | 22% / 7% |
+| RSS | 374 MB | 347 MB | 339 MB |
 
-Stock: one late frame per forced collection. Sliced: none of the remaining
-ones falls on a GC slice (start-up, and one interval of about 90 ms a few
-seconds after the measuring tools start, in every run including stock).
-Budgets of 1 to 8 ms behave the same; at 12 ms frames start to be late again.
+How I read it:
 
-One thing I ran into with Sysprof: the "Garbage collection" mark goes from
-JSGC_BEGIN to JSGC_END, so a sliced collection shows as one long mark, idle
-time included. A third small patch in the repository marks each slice instead.
+- with the CPU at full frequency, an unsliced collection costs a frame about
+  half of the time and a sliced one almost never;
+- in "balanced" the 40 to 69 ms intervals are gone, but I cannot say that a
+  sliced collection no longer costs a frame there: an extension's 5 s timer
+  lands on the same ticks and makes frames late on its own in the sliced
+  sessions (the control row), much less so in the original session, and I do
+  not know why the sessions differ on that;
+- 1 ms against 3 ms: no difference I can measure, on the bench either (five
+  workloads, same late frames, same number of collections completed, same
+  memory); budgets up to 8 ms behave the same, at 12 ms frames are late again.
 
-**Where it stops working.** The first slice (root marking) and the start of
-sweeping are not interruptible, and both grow with the number of live GObject
-wrappers. With actors kept alive in the headless shell, 3 ms budget:
+Before this comparison the patched library ran my session for 47 hours with
+3 ms slices, without a crash.
+
+**Where slicing stops working.** The first slice (root marking) and the start
+of sweeping are not interruptible, and grow with the number of live GObject
+wrappers. Actors kept alive in the headless shell, 3 ms budget:
 
 | live actors with JS state | master, one go | master, sliced | this branch, sliced |
 |---|---|---|---|
-| 20 000 (GJS 1.90.0) | 36 ms | 11 ms | not measured |
 | 60 000 | 41 ms | 12 ms | 15 ms |
 | 120 000 | 68 ms | 22 ms, then 12 ms | 30 ms, then 7 ms |
 
-So slicing bounds the pause by the number of rooted wrappers, not by the
-budget. On this branch the bound is the same or slightly higher (one cycle
-measured per cell, so the difference between the last two columns is not
-significant). The VM desktops above stay well below that regime: their
-root-marking slice has a median of 3 ms.
+On GJS 1.90.0 with 60 000 actors the first slice is 28 to 31 ms, with a 1 ms
+budget as well. So the pause is bounded by the number of rooted wrappers, not
+by the budget. My desktop is far from that regime (root marking: 3 ms).
 
-### 3. On a real session
-
-My own session (GNOME Shell 51.0, GJS 1.90.0 with the patch, 24 extensions,
-ordinary use for 10 minutes, `JS_GC_PROFILE` in the journal and a probe timing
-a D-Bus call answered on the main loop):
-
-- from one minute after login on: 44 forced collections, 43 slices each on
-  average, 15 ms of work per collection; longest slice 3 ms in 43 of them,
-  5 ms in the other;
-- in the first minute, while the session was still starting, two forced
-  collections had slices of 8 to 41 ms, interruptible marking slices
-  included; the budget is wall-clock time and the machine was saturated;
-- after that first minute, no main-loop stall of 8 ms or more coincided with
-  a GC slice;
-- resident memory flat (331 to 329 MB).
-
-The evening before, the stock library in the same setup (another session,
-probe only, 5 minutes) showed a stall of 15 to 24 ms every 10 to 12 seconds.
-I have not yet run the stock behaviour with the profile in the same session.
+A side note on Sysprof: the "Garbage collection" mark goes from JSGC_BEGIN to
+JSGC_END, so a sliced collection shows as one long mark, idle time included.
+A small separate patch marks each slice instead.
 
 ### Limits
 
-One laptop; synthetic workloads or a scripted VM desktop without GPU
-acceleration; two runs per configuration at most. The Sysprof captures hold Mutter's frame marks only (the shell
-does not start GJS's profiler over D-Bus); the GC timings are the engine's own log.
+One laptop, one desktop configuration. Synthetic workload on the bench; an
+idle desktop in the real session, one or two runs of 120 s per cell, and each
+column is a different login. The bench was sometimes run while the machine was
+in use; runs are only compared with runs taken in the same series.
 
-I could not reproduce or look into the `Gjs::Closure::marshal` crash reported
-above. The bench ran this branch for more than 30 minutes in total without a crash.
+The patches are in the repository with a test: one that applies to master
+(c5ff3a8b today) and to 1.90.0, one for this branch. If slicing the forced collections is something
+you would consider, with or without this branch, I can open a merge request;
+if not, I hope the numbers in section 1 are useful on their own.
 
 LLM disclosure: the bench, the patches and this comment were written with an
 LLM (Claude), which also ran the measurements. The figures are the tools'
