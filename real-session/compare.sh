@@ -3,6 +3,7 @@
 #
 #   real-session/enable.sh 0 profile   then log out and in   -> compare.sh original
 #   real-session/enable.sh 3 profile   then log out and in   -> compare.sh sliced
+#   real-session/enable.sh 1 profile   then log out and in   -> compare.sh sliced 120 sliced-1ms
 #
 # Leave the desktop alone meanwhile (about 9 minutes): four runs of
 # deep-check.py, 120 s each, power profile balanced, performance, balanced,
@@ -11,7 +12,7 @@
 set -u
 R="$(cd "$(dirname "$0")/.." && pwd)"
 LABEL="${1:?original or sliced}"; SECS="${2:-120}"
-O="$R/out/compare/$LABEL"
+O="$R/out/compare/${3:-$LABEL}"
 PID=$(pgrep -u "$USER" -x gnome-shell | head -1)
 AGE=$(ps -o etimes= -p "$PID" | tr -d ' ')
 [ "$AGE" -ge 180 ] || { echo "The session is $AGE s old: wait until it is 3 minutes old."; exit 1; }

@@ -1,0 +1,12 @@
+
+/home/sun/DEVELOPEMENT/gjs-frame-gc/out/real-frames/20261216-112944.syscap 22462032 bytes
+7183 frames over 120 s, period 16.67 ms; gaps >=25 ms: 14, >=30: 3, >=60: 0, longest 39 ms
+  +   3.69s   39 ms | cpu   40 wait   0 sleep   4 flt 0 | client  36 | main thread busy, unmarked (JS timers, D-Bus, idle work) | 
+  +  59.68s   30 ms | cpu   22 wait   0 sleep  11 flt 0 | client  33 | main thread busy, unmarked (JS timers, D-Bus, idle work) | 
+  +  84.68s   34 ms | cpu   28 wait   0 sleep  13 flt 0 | client  34 | GC 3 main thread busy, unmarked (JS timers, D-Bus, idle work) | 
+
+cause                                                         gaps  ms lost
+  main thread busy, unmarked (JS timers, D-Bus, idle work)        3      53
+
+main thread over the run: on CPU 22%, waiting for a CPU 0.1%; sampler period median 4.7 ms
+/home/sun/DEVELOPEMENT/gjs-frame-gc/out/real-frames/20261216-112944

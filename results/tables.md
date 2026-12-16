@@ -180,3 +180,52 @@ Sysprof: GJS marks a collection from JSGC_BEGIN to JSGC_END. With the test
 `tests/sliced-hammer.js` under `GJS_ENABLE_PROFILER=1` and 3 ms slices, the
 capture shows one "Garbage collection" mark of 9.2 ms for 1.4 ms of work in
 10 slices; with `patches/0003` it shows 10 marks, the longest 1.4 ms.
+
+## Slice budget again: 1 ms against 3 ms (16 December)
+
+`bench/matrix-budget.sh`: the session's own build (GJS 1.90.0 + patch), runs
+interleaved. The machine was in use (about 1450 unrelated main-loop stalls of
+8 to 10 ms per run in `tools/attribute.py`), so the late-frame counts are
+higher than on 13 December and only comparable within this table.
+
+```
+run               frames  late  longest  late intervals (ms)
+k-big-ms1           7800    13  133.9 ms  27 26 26 134 43 28 37 27 26 26 28 29 26
+k-big-ms3           7800     9  115.5 ms  116 35 42 26 26 27 26 30 27
+k-busy-ms1          7800    57   95.8 ms  39 30 27 26 27 26 27 26 26 27 96 33 27 27 26 26 26 26 26 26 26 26 30
+k-busy-ms3          7800    47  100.9 ms  25 25 38 27 26 30 27 27 28 101 27 25 26 26 27 27 26 25 27 38 30 26 2
+k-normal1-ms1       7800    18  134.2 ms  30 27 134 26 26 29 25 25 25 26 48 25 26 43 27 26 34 37
+k-normal1-ms3       7800     9  135.3 ms  43 27 135 27 26 31 38 25 33
+k-normal2-ms1       7800    11  123.0 ms  123 26 25 25 32 25 26 26 28 25 31
+k-normal2-ms3       7800    15  132.6 ms  28 26 25 133 25 25 30 26 27 26 25 27 41 26 34
+k-wrap-ms1          6600    17  143.4 ms  143 30 43 29 121 42 37 30 34 41 28 43 44 46 41 44 25
+k-wrap-ms3          6600    14  155.3 ms  155 26 32 125 30 28 34 29 39 43 40 45 33 46
+run                 longest >frame full GCs  gc ms/s  rss end  rss max  growth
+k-big-ms1              2 ms      0       11      7.5      362      363      +5
+k-big-ms3              4 ms      0       12      8.6      358      360      +1
+k-busy-ms1             2 ms      0       12      2.9      269      272      +2
+k-busy-ms3             5 ms      0       12      3.2      267      269      +2
+k-normal1-ms1          3 ms      0       11      4.3      270      273      +0
+k-normal1-ms3          4 ms      0       12      5.1      263      267      -1
+k-normal2-ms1          3 ms      0       12      4.7      268      268      +3
+k-normal2-ms3          5 ms      0       12      5.0      269      271      +2
+k-wrap-ms1            31 ms     10       10      7.5      521      523      +1
+k-wrap-ms3            30 ms      9       10      7.2      520      521      -1
+```
+
+No fewer late frames with 1 ms; as many collections complete; the longest
+slice goes from 4-5 ms to 2-3 ms. With 60 000 live actors (`k-wrap`) the
+uninterruptible first slice is 30 ms with either budget.
+
+Real session, desktop left alone, 2 x 120 s per power profile
+(`real-session/compare.sh`, raw output in `results/real-session-compare/`):
+
+```
+                         original   3 ms      1 ms
+late frames, balanced    23, 18     11, 27    14, 11
+  of which on a GC       9, 8       0, 0      0, 0
+late frames, performance 12         1, 1      1, 1
+slices per collection    1          21        42
+collection, start to end 23 ms      27 ms     27 ms
+longest slice            46 ms      3 ms      3 ms
+```
