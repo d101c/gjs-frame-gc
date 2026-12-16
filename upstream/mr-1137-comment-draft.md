@@ -1,5 +1,4 @@
 <!-- DRAFT, not posted. For https://gitlab.gnome.org/GNOME/gjs/-/merge_requests/1137 -->
-<!-- Before posting: make the repository public and put its URL in place of <REPO URL>. -->
 
 Some performance numbers for this branch, since the description says it still
 needs performance testing. Measurements first; there is a small experiment at
@@ -10,7 +9,7 @@ built from the tree under test, `JS_GC_PROFILE=0` logging every major GC
 slice. The bench is a headless shell with its own D-Bus session and one
 synthetic extension (creates and destroys `St.Label`s, keeps a JS heap and a
 number of actors alive, repaints one actor on every frame so the frame clock
-runs at 60 Hz). Bench, tools, raw logs: <REPO URL>
+runs at 60 Hz). Bench, tools, raw logs: https://github.com/d101c/gjs-frame-gc
 
 ### 1. This branch against master
 
